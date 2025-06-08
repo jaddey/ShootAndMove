@@ -1,0 +1,24 @@
+# Unity-специфичные файлы
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+
+# Автогенерируемые файлы
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.userprefs
+
+# Файлы ассетов (если не нужно хранить кэш)
+*.asset.meta
+*.prefab.meta
+*.mat.meta
+
+# Исключение ненужных файлов ОС
+.DS_Store
+Thumbs.db
