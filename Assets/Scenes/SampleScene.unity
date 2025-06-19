@@ -1462,7 +1462,7 @@ Camera:
   m_ShutterSpeed: 0.005
   m_Aperture: 16
   m_FocusDistance: 10
-  m_FocalLength: 50
+  m_FocalLength: 32.96973
   m_BladeCount: 5
   m_Curvature: {x: 2, y: 11}
   m_BarrelClipping: 0.25
@@ -1477,7 +1477,7 @@ Camera:
     height: 1
   near clip plane: 0.1
   far clip plane: 5000
-  field of view: 40
+  field of view: 15
   orthographic: 1
   orthographic size: 10
   m_Depth: -1
@@ -3659,7 +3659,7 @@ MonoBehaviour:
   m_LookAt: {fileID: 0}
   m_Follow: {fileID: 996408593}
   m_Lens:
-    FieldOfView: 40
+    FieldOfView: 15
     OrthographicSize: 10
     NearClipPlane: 0.1
     FarClipPlane: 5000
@@ -5533,41 +5533,13 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 3772864100861578863, guid: 8c412e2dc1294e74bbf7b91a811e17e5, type: 3}
-      propertyPath: fireRate
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 3772864100861578863, guid: 8c412e2dc1294e74bbf7b91a811e17e5, type: 3}
       propertyPath: chargeBarFill
       value: 
       objectReference: {fileID: 420665606}
     - target: {fileID: 3772864100861578863, guid: 8c412e2dc1294e74bbf7b91a811e17e5, type: 3}
-      propertyPath: maxChargeTime
-      value: 1.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 3772864100861578863, guid: 8c412e2dc1294e74bbf7b91a811e17e5, type: 3}
       propertyPath: recoilBarFill
       value: 
       objectReference: {fileID: 2122867801}
-    - target: {fileID: 3772864100861578863, guid: 8c412e2dc1294e74bbf7b91a811e17e5, type: 3}
-      propertyPath: maxBulletSpeed
-      value: 150
-      objectReference: {fileID: 0}
-    - target: {fileID: 3772864100861578863, guid: 8c412e2dc1294e74bbf7b91a811e17e5, type: 3}
-      propertyPath: maxRecoilForce
-      value: 500
-      objectReference: {fileID: 0}
-    - target: {fileID: 3772864100861578863, guid: 8c412e2dc1294e74bbf7b91a811e17e5, type: 3}
-      propertyPath: minBulletSpeed
-      value: 50
-      objectReference: {fileID: 0}
-    - target: {fileID: 3772864100861578863, guid: 8c412e2dc1294e74bbf7b91a811e17e5, type: 3}
-      propertyPath: minRecoilForce
-      value: 100
-      objectReference: {fileID: 0}
-    - target: {fileID: 3772864100861578863, guid: 8c412e2dc1294e74bbf7b91a811e17e5, type: 3}
-      propertyPath: recoilDisplayTime
-      value: 0.5
-      objectReference: {fileID: 0}
     - target: {fileID: 3895621152797256018, guid: 8c412e2dc1294e74bbf7b91a811e17e5, type: 3}
       propertyPath: m_LocalPosition.x
       value: 15.7

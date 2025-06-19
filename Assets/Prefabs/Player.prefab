@@ -576,6 +576,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bulletPrefab: {fileID: 1714355805117921817, guid: 65c49140562d9e940ae86ab27a7d60f0, type: 3}
   firePoint: {fileID: 1028003757805718334}
-  bulletSpeed: 50
-  recoilForce: 100
-  fireRate: 0.8
+  minBulletSpeed: 50
+  maxBulletSpeed: 150
+  minRecoilForce: 100
+  maxRecoilForce: 500
+  maxChargeTime: 1.5
+  fireRate: 0.5
+  chargeBarFill: {fileID: 0}
+  recoilBarFill: {fileID: 0}
+  recoilDisplayTime: 0.5
