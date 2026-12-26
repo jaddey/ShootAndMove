@@ -6,7 +6,8 @@ public class AttackState : EnemyState
 
     private AttackPhase _currentPhase;
     private float _attackTimer;
-    private bool _hasDealtDamage;\n    private Vector3 _originalScale;
+    private bool _hasDealtDamage;
+    private Vector3 _originalScale;
 
     public override void Enter(Enemy enemy)
     {
@@ -16,10 +17,11 @@ public class AttackState : EnemyState
             return;
         }
 
+        _originalScale = enemy.transform.localScale;
         enemy.LastAttackTime = Time.time;
         _currentPhase = AttackPhase.Windup;
         _attackTimer = enemy.AttackWindupTime;
-        _hasDealtDamage = false;\n        _originalScale = enemy.transform.localScale;
+        _hasDealtDamage = false;
     }
 
     public override void Update(Enemy enemy)
@@ -45,6 +47,8 @@ public class AttackState : EnemyState
                 if (direction.sqrMagnitude > Mathf.Epsilon)
                     enemy.transform.right = direction;
 
+                AnimateWindup(enemy);
+
                 if (_attackTimer <= 0f)
                 {
                     _currentPhase = AttackPhase.Attacking;
@@ -53,6 +57,8 @@ public class AttackState : EnemyState
                 break;
 
             case AttackPhase.Attacking:
+                AnimateStrike(enemy);
+
                 if (!_hasDealtDamage)
                 {
                     DealDamage(enemy);
@@ -62,11 +68,13 @@ public class AttackState : EnemyState
                 if (_attackTimer <= 0f)
                 {
                     _currentPhase = AttackPhase.Recovery;
-                    _attackTimer = 0.3f;
+                    _attackTimer = 0.22f;
                 }
                 break;
 
             case AttackPhase.Recovery:
+                AnimateRecovery(enemy);
+
                 if (_attackTimer <= 0f)
                 {
                     if (enemy.PlayerInAttackRange() && enemy.CanAttack)
@@ -78,7 +86,38 @@ public class AttackState : EnemyState
         }
     }
 
-    public override void Exit(Enemy enemy)\n    {\n        enemy.transform.localScale = _originalScale;\n    }\n\n    private void DealDamage(Enemy enemy)
+    public override void Exit(Enemy enemy)
+    {
+        enemy.transform.localScale = _originalScale;
+    }
+
+    private void AnimateWindup(Enemy enemy)
+    {
+        float pulse = 1f + Mathf.Sin(Time.time * 18f) * 0.04f;
+        enemy.transform.localScale = new Vector3(
+            _originalScale.x * pulse,
+            _originalScale.y / pulse,
+            _originalScale.z);
+    }
+
+    private void AnimateStrike(Enemy enemy)
+    {
+        enemy.transform.localScale = new Vector3(
+            _originalScale.x * 1.18f,
+            _originalScale.y * 0.78f,
+            _originalScale.z);
+    }
+
+    private void AnimateRecovery(Enemy enemy)
+    {
+        float t = 1f - Mathf.Clamp01(_attackTimer / 0.22f);
+        enemy.transform.localScale = Vector3.Lerp(
+            new Vector3(_originalScale.x * 1.18f, _originalScale.y * 0.78f, _originalScale.z),
+            _originalScale,
+            t);
+    }
+
+    private void DealDamage(Enemy enemy)
     {
         if (enemy.Player != null &&
             enemy.Player.TryGetComponent<IDamageable>(out IDamageable damageable))
