@@ -1,48 +1,47 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PatrolState : EnemyState
 {
     public override void Enter(Enemy enemy)
     {
-        Debug.Log("Patrol: Движение к точке " + enemy.CurrentWaypoint.name);
+        if (enemy.CurrentWaypoint == null)
+            Debug.LogError("PatrolState requires a valid current waypoint.", enemy);
     }
 
     public override void Update(Enemy enemy)
     {
-        // 1. Проверка игрока
         if (enemy.CanSeePlayer())
         {
             enemy.ChangeState(new ChaseState());
             return;
         }
 
-        // 2. Движение к точке
         Waypoint target = enemy.CurrentWaypoint;
-        Vector2 direction = (target.transform.position - enemy.transform.position).normalized;
-        enemy.transform.Translate(direction * enemy.PatrolSpeed * Time.deltaTime, Space.World);
+        if (target == null)
+            return;
 
-        // 3. Поворот в сторону движения
-        if (direction != Vector2.zero)
+        Vector2 currentPosition = enemy.transform.position;
+        Vector2 targetPosition = target.transform.position;
+        Vector2 nextPosition = Vector2.MoveTowards(
+            currentPosition,
+            targetPosition,
+            enemy.PatrolSpeed * Time.deltaTime
+        );
+
+        Vector2 direction = targetPosition - currentPosition;
+        enemy.transform.position = nextPosition;
+
+        if (direction.sqrMagnitude > Mathf.Epsilon)
         {
             float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
             enemy.transform.rotation = Quaternion.Lerp(
                 enemy.transform.rotation,
-                Quaternion.Euler(0, 0, angle),
+                Quaternion.Euler(0f, 0f, angle),
                 Time.deltaTime * enemy.IdleRotationSpeed
             );
         }
 
-        // 4. Проверка достижения точки
-        if (Vector2.Distance(enemy.transform.position, target.transform.position) < 0.1f)
-        {
+        if (Vector2.Distance(nextPosition, targetPosition) < 0.1f)
             enemy.ChangeState(new IdleState());
-        }
-    }
-
-    public override void Exit(Enemy enemy)
-    {
-        Debug.Log("Patrol: Точка достигнута");
     }
 }
