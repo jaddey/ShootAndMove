@@ -12,7 +12,7 @@ public class PlayerHealthUI : MonoBehaviour
     [SerializeField] private Color _healthColor = new Color(0.2f, 0.85f, 0.25f, 1f);
 
     private PlayerHealth _health;
-    private Image _fill;
+    private RectTransform _fillRect;
     private GameObject _canvasObject;
 
     private void Awake()
@@ -21,17 +21,17 @@ public class PlayerHealthUI : MonoBehaviour
         CreateHealthBar();
     }
 
-    // Start runs after every scene object's Awake, so PlayerHealth has initialized its events.
     private void Start()
     {
         if (_health == null)
             return;
 
-        _health.OnHealthChanged.AddListener(UpdateHealthBar);
+        if (_health.OnHealthChanged != null)
+            _health.OnHealthChanged.AddListener(UpdateHealthBar);
+
         UpdateHealthBar(_health.HealthNormalized);
     }
 
-    // Keep the display correct even if another script changes health without raising the event.
     private void LateUpdate()
     {
         if (_health != null)
@@ -64,24 +64,26 @@ public class PlayerHealthUI : MonoBehaviour
         GameObject fillObject = new GameObject("Health Bar Fill", typeof(RectTransform), typeof(Image));
         fillObject.transform.SetParent(backgroundObject.transform, false);
 
-        RectTransform fillRect = fillObject.GetComponent<RectTransform>();
-        fillRect.anchorMin = Vector2.zero;
-        fillRect.anchorMax = Vector2.one;
-        fillRect.offsetMin = Vector2.zero;
-        fillRect.offsetMax = Vector2.zero;
+        _fillRect = fillObject.GetComponent<RectTransform>();
+        _fillRect.anchorMin = new Vector2(0f, 0f);
+        _fillRect.anchorMax = new Vector2(1f, 1f);
+        _fillRect.pivot = new Vector2(0f, 0.5f);
+        _fillRect.offsetMin = Vector2.zero;
+        _fillRect.offsetMax = Vector2.zero;
 
-        _fill = fillObject.GetComponent<Image>();
-        _fill.color = _healthColor;
-        _fill.type = Image.Type.Filled;
-        _fill.fillMethod = Image.FillMethod.Horizontal;
-        _fill.fillOrigin = (int)Image.OriginHorizontal.Left;
-        _fill.fillAmount = 1f;
+        Image fillImage = fillObject.GetComponent<Image>();
+        fillImage.color = _healthColor;
+        fillImage.type = Image.Type.Simple;
     }
 
     private void UpdateHealthBar(float normalizedHealth)
     {
-        if (_fill != null)
-            _fill.fillAmount = Mathf.Clamp01(normalizedHealth);
+        if (_fillRect == null)
+            return;
+
+        float amount = Mathf.Clamp01(normalizedHealth);
+        _fillRect.anchorMax = new Vector2(amount, 1f);
+        _fillRect.offsetMax = Vector2.zero;
     }
 
     private void OnDestroy()
