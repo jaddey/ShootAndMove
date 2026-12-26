@@ -11,12 +11,15 @@ public class PlayerController : MonoBehaviour
     [SerializeField, Min(0f)] private float speed = 5f;
 
     private Camera _mainCamera;
+    private Rigidbody2D _rb;
+    private Vector2 _moveInput;
     private float _targetAngle;
     private float _currentAngle;
     private float _rotationVelocity;
 
     private void Awake()
     {
+        _rb = GetComponent<Rigidbody2D>();
         _mainCamera = Camera.main;
 
         if (_mainCamera == null)
@@ -43,24 +46,26 @@ public class PlayerController : MonoBehaviour
                 ref _rotationVelocity,
                 rotationDelay
             );
-
             transform.rotation = Quaternion.Euler(0f, 0f, _currentAngle);
         }
 
-        HandleMovement();
-    }
-
-    private void HandleMovement()
-    {
-        Vector2 moveInput = new Vector2(
+        _moveInput = new Vector2(
             Input.GetAxisRaw("Horizontal"),
             Input.GetAxisRaw("Vertical")
         ).normalized;
+    }
 
-        if (moveInput == Vector2.zero)
+    private void FixedUpdate()
+    {
+        if (_rb == null || _moveInput == Vector2.zero)
             return;
 
-        Vector3 moveDirection = transform.right * moveInput.x + transform.up * moveInput.y;
-        transform.position += moveDirection * speed * Time.deltaTime;
+        Vector2 moveDirection = (Vector2)(transform.right * _moveInput.x + transform.up * _moveInput.y);
+        _rb.MovePosition(_rb.position + moveDirection * speed * Time.fixedDeltaTime);
+    }
+
+    private void OnDisable()
+    {
+        _moveInput = Vector2.zero;
     }
 }
