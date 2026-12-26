@@ -54,6 +54,18 @@ public static class CombatVfx
         sizeOverLifetime.enabled = true;
         AnimationCurve curve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f));
         sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, curve);
+        ParticleSystemRenderer particleRenderer = particles.GetComponent<ParticleSystemRenderer>();
+        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (shader == null) shader = Shader.Find("Particles/Standard Unlit");
+        if (shader == null) shader = Shader.Find("Sprites/Default");
+        if (shader != null)
+        {
+            Material effectMaterial = new Material(shader);
+            if (effectMaterial.HasProperty("_BaseColor")) effectMaterial.SetColor("_BaseColor", Color.white);
+            if (effectMaterial.HasProperty("_Color")) effectMaterial.SetColor("_Color", Color.white);
+            particleRenderer.material = effectMaterial;
+        }
+        particleRenderer.renderMode = ParticleSystemRenderMode.Billboard;
         particles.Play();
         Object.Destroy(effectObject, lifetime + 0.2f);
     }
