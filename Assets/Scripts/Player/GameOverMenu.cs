@@ -43,7 +43,7 @@ public class GameOverMenu : MonoBehaviour
 
         GameObject titleObject = CreateUIObject("GameOverTitle", overlay.transform);
         Text title = titleObject.AddComponent<Text>();
-        title.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        title.font = GetBuiltinFont();
         title.text = "GAME OVER";
         title.fontSize = 56;
         title.fontStyle = FontStyle.Bold;
@@ -71,13 +71,25 @@ public class GameOverMenu : MonoBehaviour
 
         GameObject buttonLabelObject = CreateUIObject("Label", buttonObject.transform);
         Text buttonLabel = buttonLabelObject.AddComponent<Text>();
-        buttonLabel.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        buttonLabel.font = GetBuiltinFont();
         buttonLabel.text = "RESTART LEVEL";
         buttonLabel.fontSize = 28;
         buttonLabel.fontStyle = FontStyle.Bold;
         buttonLabel.alignment = TextAnchor.MiddleCenter;
         buttonLabel.color = Color.white;
         SetStretch(buttonLabel.GetComponent<RectTransform>());
+    }
+
+    private static Font GetBuiltinFont()
+    {
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        if (font == null)
+            font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+
+        if (font == null)
+            Debug.LogError("GameOverMenu could not load a built-in UI font.");
+
+        return font;
     }
 
     private static GameObject CreateUIObject(string objectName, Transform parent)
