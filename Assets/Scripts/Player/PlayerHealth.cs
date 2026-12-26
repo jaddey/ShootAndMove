@@ -74,6 +74,15 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             OnHealthChanged?.Invoke(HealthNormalized);
     }
 
+    public void Heal(float amount)
+    {
+        if (!IsAlive || amount <= 0f) return;
+        float previousHealth = _currentHealth;
+        _currentHealth = Mathf.Min(_maxHealth, _currentHealth + amount);
+        if (!Mathf.Approximately(previousHealth, _currentHealth))
+            OnHealthChanged?.Invoke(HealthNormalized);
+    }
+
     public void TakeDamage(float damage, Vector2 hitDirection, float force)
     {
         if (!IsAlive || damage <= 0f || Time.time < _lastDamageTime + _invincibilityTime)
