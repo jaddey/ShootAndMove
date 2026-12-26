@@ -13,7 +13,7 @@ public class ElectricFenceTower : MonoBehaviour
 
     [Header("Damage")]
     [SerializeField, Range(0.01f, 1f)] private float _damagePercentOfMaxHealth = 0.4f;
-    [SerializeField, Min(0f)] private float _knockbackSpeed = 12f;
+    [SerializeField, Min(0f)] private float _knockbackSpeed = 3f;
 
     [Header("Visuals")]
     [SerializeField, Min(2)] private int _zigzagPoints = 18;
