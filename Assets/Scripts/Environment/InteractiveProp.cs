@@ -1,0 +1,121 @@
+using UnityEngine;
+
+/// <summary>
+/// Reusable physics prop for barrels, crates, metal debris and explosive containers.
+/// Configure the same component differently on each prefab.
+/// </summary>
+[RequireComponent(typeof(Rigidbody2D))]
+public class InteractiveProp : MonoBehaviour, IDamageable
+{
+    [Header("Durability")]
+    [SerializeField, Min(1f)] private float _maxHealth = 50f;
+    [SerializeField] private bool _destroyOnZeroHealth = true;
+
+    [Header("Impact Physics")]
+    [SerializeField, Min(0f)] private float _damageImpulseMultiplier = 1f;
+    [SerializeField, Min(0f)] private float _collisionDamage = 10f;
+    [SerializeField, Min(0f)] private float _minimumImpactSpeed = 3f;
+
+    [Header("Explosion (optional)")]
+    [SerializeField] private bool _explodeOnDeath;
+    [SerializeField, Min(0f)] private float _explosionRadius = 3f;
+    [SerializeField, Min(0f)] private float _explosionDamage = 40f;
+    [SerializeField, Min(0f)] private float _explosionForce = 8f;
+    [SerializeField] private LayerMask _explosionLayers = ~0;
+
+    [Header("Feedback")]
+    [SerializeField] private GameObject _destroyEffect;
+    [SerializeField, Min(0f)] private float _destroyEffectLifetime = 3f;
+
+    private Rigidbody2D _body;
+    private float _health;
+    private bool _destroyed;
+
+    public bool IsAlive => !_destroyed;
+    public float HealthNormalized => _maxHealth > 0f ? _health / _maxHealth : 0f;
+
+    private void Awake()
+    {
+        _body = GetComponent<Rigidbody2D>();
+        _maxHealth = Mathf.Max(1f, _maxHealth);
+        _health = _maxHealth;
+    }
+
+    public void TakeDamage(float damage, Vector2 hitDirection, float force)
+    {
+        if (_destroyed || damage <= 0f)
+            return;
+
+        _health = Mathf.Max(0f, _health - damage);
+
+        if (_body != null && force > 0f && hitDirection.sqrMagnitude > Mathf.Epsilon)
+            _body.AddForce(hitDirection.normalized * force * _damageImpulseMultiplier, ForceMode2D.Impulse);
+
+        if (_health <= 0f && _destroyOnZeroHealth)
+            DestroyProp();
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (_destroyed || collision.relativeVelocity.magnitude < _minimumImpactSpeed)
+            return;
+
+        PlayerHealth player = collision.collider.GetComponentInParent<PlayerHealth>();
+        if (player == null || !player.IsAlive)
+            return;
+
+        Vector2 direction = ((Vector2)player.transform.position - (Vector2)transform.position).normalized;
+        player.TakeDamage(_collisionDamage, direction, collision.relativeVelocity.magnitude);
+    }
+
+    private void DestroyProp()
+    {
+        if (_destroyed)
+            return;
+
+        _destroyed = true;
+
+        if (_explodeOnDeath)
+            Explode();
+
+        if (_destroyEffect != null)
+        {
+            GameObject effect = Instantiate(_destroyEffect, transform.position, Quaternion.identity);
+            Destroy(effect, _destroyEffectLifetime);
+        }
+
+        Destroy(gameObject);
+    }
+
+    private void Explode()
+    {
+        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, _explosionRadius, _explosionLayers);
+        foreach (Collider2D hit in hits)
+        {
+            if (hit == null || hit.transform == transform || hit.transform.IsChildOf(transform))
+                continue;
+
+            Vector2 offset = (Vector2)hit.bounds.center - (Vector2)transform.position;
+            float distance = offset.magnitude;
+            float falloff = _explosionRadius > 0f ? 1f - Mathf.Clamp01(distance / _explosionRadius) : 1f;
+            Vector2 direction = distance > Mathf.Epsilon ? offset / distance : Vector2.up;
+
+            IDamageable damageable = hit.GetComponentInParent<IDamageable>();
+            if (damageable != null && damageable.IsAlive)
+                damageable.TakeDamage(_explosionDamage * falloff, direction, _explosionForce * falloff);
+
+            Rigidbody2D hitBody = hit.attachedRigidbody;
+            if (hitBody != null && hitBody != _body)
+                hitBody.AddForce(direction * _explosionForce * falloff, ForceMode2D.Impulse);
+        }
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (!_explodeOnDeath)
+            return;
+
+        Gizmos.color = new Color(1f, 0.35f, 0.05f, 0.8f);
+        Gizmos.DrawWireSphere(transform.position, _explosionRadius);
+    }
+}
