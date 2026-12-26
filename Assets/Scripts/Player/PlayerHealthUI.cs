@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
+[RequireComponent(typeof(PlayerHealth))]
 public class PlayerHealthUI : MonoBehaviour
 {
     [Header("Appearance")]
@@ -17,16 +18,24 @@ public class PlayerHealthUI : MonoBehaviour
     private void Awake()
     {
         _health = GetComponent<PlayerHealth>();
-        if (_health == null)
-        {
-            Debug.LogError("PlayerHealthUI requires PlayerHealth on the same GameObject.", this);
-            enabled = false;
-            return;
-        }
-
         CreateHealthBar();
+    }
+
+    // Start runs after every scene object's Awake, so PlayerHealth has initialized its events.
+    private void Start()
+    {
+        if (_health == null)
+            return;
+
         _health.OnHealthChanged.AddListener(UpdateHealthBar);
         UpdateHealthBar(_health.HealthNormalized);
+    }
+
+    // Keep the display correct even if another script changes health without raising the event.
+    private void LateUpdate()
+    {
+        if (_health != null)
+            UpdateHealthBar(_health.HealthNormalized);
     }
 
     private void CreateHealthBar()
@@ -35,10 +44,11 @@ public class PlayerHealthUI : MonoBehaviour
         Canvas canvas = _canvasObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 10;
-        _canvasObject.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
 
-        RectTransform canvasRect = _canvasObject.GetComponent<RectTransform>();
-        canvasRect.sizeDelta = Vector2.zero;
+        CanvasScaler scaler = _canvasObject.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        _canvasObject.AddComponent<GraphicRaycaster>();
 
         GameObject backgroundObject = new GameObject("Health Bar Background", typeof(RectTransform), typeof(Image));
         backgroundObject.transform.SetParent(_canvasObject.transform, false);
@@ -76,7 +86,7 @@ public class PlayerHealthUI : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (_health != null)
+        if (_health != null && _health.OnHealthChanged != null)
             _health.OnHealthChanged.RemoveListener(UpdateHealthBar);
 
         if (_canvasObject != null)
