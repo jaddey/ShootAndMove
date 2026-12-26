@@ -42,6 +42,7 @@ public class ProjectileDamage : MonoBehaviour
         }
 
         CombatVfx.Impact(other.bounds.ClosestPoint(transform.position), ((Vector2)other.bounds.center - (Vector2)transform.position).normalized);
+        CombatVfx.Impact(other.bounds.ClosestPoint(transform.position), ((Vector2)other.bounds.center - (Vector2)transform.position).normalized);
         _spent = true;
         Destroy(gameObject);
     }
