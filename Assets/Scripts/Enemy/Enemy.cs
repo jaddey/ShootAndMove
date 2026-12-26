@@ -22,9 +22,9 @@ public class Enemy : MonoBehaviour
     [SerializeField, Min(0f)] private float _searchDuration = 2f;
 
     [Header("Attack")]
-    [SerializeField, Min(0f)] private float _attackWindupTime = 0.7f;
-    [SerializeField, Min(0f)] private float _attackCooldown = 2f;
-    [SerializeField, Min(0)] private int _attackDamage = 10;
+    [SerializeField, Min(0f)] private float _attackWindupTime = 0.4f;
+    [SerializeField, Min(0f)] private float _attackCooldown = 1f;
+    [SerializeField, Min(0)] private int _attackDamage = 6;
     [SerializeField, Min(0f)] private float _attackPushForce = 5f;
     [SerializeField, Min(0f)] private float _attackRange = 2f;
 
