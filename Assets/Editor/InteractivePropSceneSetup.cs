@@ -147,6 +147,8 @@ public static class InteractivePropSceneSetup
     private static GameObject CreateLiquidPool()
     {
         GameObject pool = new GameObject("LiquidPool");
+        // Scale both the visible spill and its damage trigger together.
+        pool.transform.localScale = Vector3.one * 3.5f;
         MeshFilter filter = pool.AddComponent<MeshFilter>();
         MeshRenderer renderer = pool.AddComponent<MeshRenderer>();
         Mesh mesh = new Mesh();
