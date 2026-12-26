@@ -34,11 +34,9 @@ public class IdleState : EnemyState
 
         _idleTimer -= Time.deltaTime;
         if (_idleTimer <= 0f)
+        {
+            enemy.AdvanceWaypoint();
             enemy.ChangeState(new PatrolState());
-    }
-
-    public override void Exit(Enemy enemy)
-    {
-        enemy.SetNextWaypoint();
+        }
     }
 }
