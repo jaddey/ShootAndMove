@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -29,7 +28,6 @@ public class ElectricFenceTower : MonoBehaviour
     private LineRenderer _coreLine;
     private ParticleSystem _sparks;
     private BoxCollider2D _damageTrigger;
-    private readonly Dictionary<PlayerHealth, float> _nextDamageTime = new Dictionary<PlayerHealth, float>();
     private float _seed;
 
     public ElectricFenceTower NextTower
@@ -89,6 +87,8 @@ public class ElectricFenceTower : MonoBehaviour
         Rigidbody2D body = root.AddComponent<Rigidbody2D>();
         body.bodyType = RigidbodyType2D.Kinematic;
         body.gravityScale = 0f;
+        ElectricFenceDamageTrigger damageHandler = root.AddComponent<ElectricFenceDamageTrigger>();
+        damageHandler.Initialize(this);
 
         _glowLine = CreateLine("Electric Glow", 0.34f, _glowColor, 12);
         _coreLine = CreateLine("Electric Core", 0.105f, _coreColor, 13);
@@ -184,25 +184,14 @@ public class ElectricFenceTower : MonoBehaviour
         _coreLine.endWidth = 0.06f * pulse;
     }
 
-    private void OnTriggerStay2D(Collider2D other) { TryShock(other); }
-    private void OnTriggerEnter2D(Collider2D other) { TryShock(other); }
-
-    private void TryShock(Collider2D other)
+    public void ShockPlayer(PlayerHealth player)
     {
-        if (other == null) return;
-        PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
         if (player == null || !player.IsAlive) return;
-
-        float nextTime;
-        if (_nextDamageTime.TryGetValue(player, out nextTime) && Time.time < nextTime) return;
-
         Vector2 direction = ((Vector2)player.transform.position - (Vector2)_segmentRoot.position).normalized;
         if (direction.sqrMagnitude < 0.001f)
             direction = ((Vector2)player.transform.position - (Vector2)transform.position).normalized;
         if (direction.sqrMagnitude < 0.001f) direction = Vector2.up;
-
         player.TakeDamage(player.MaxHealth * _damagePercentOfMaxHealth, direction, _knockbackImpulse);
-        _nextDamageTime[player] = Time.time + _damageCooldown;
     }
 
     private void OnDrawGizmosSelected()
