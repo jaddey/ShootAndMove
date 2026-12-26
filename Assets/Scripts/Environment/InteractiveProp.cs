@@ -161,12 +161,15 @@ public class InteractiveProp : MonoBehaviour, IDamageable
             }
 
             Rigidbody2D hitBody = hit.attachedRigidbody;
-            if (hitBody != null && hitBody != _body && pushedBodies.Add(hitBody))
+            if (hitBody == null)
+                hitBody = hit.GetComponentInParent<Rigidbody2D>();
+
+            if (hitBody != null && hitBody != _body && hitBody.bodyType == RigidbodyType2D.Dynamic
+                && pushedBodies.Add(hitBody) && player == null)
             {
-                // PlayerHealth receives a fixed outward velocity above; other physics
-                // objects receive a distance-scaled impulse.
-                if (player == null)
-                    hitBody.AddForce(direction * _explosionForce * falloff, ForceMode2D.Impulse);
+                // Use a distance-scaled velocity change so heavy crates are visibly
+                // pushed too; impulse alone was barely noticeable on high-mass props.
+                hitBody.velocity += direction * (_explosionForce * 0.8f * falloff);
             }
         }
     }
