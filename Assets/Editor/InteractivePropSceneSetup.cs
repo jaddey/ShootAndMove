@@ -99,10 +99,10 @@ public static class InteractivePropSceneSetup
     {
         return new[]
         {
-            CreateShard("WoodShard_Long", PrimitiveType.Cube, new Vector3(1.45f, 0.62f, 0.22f)),
-            CreateShard("WoodShard_Wide", PrimitiveType.Cube, new Vector3(1.05f, 0.95f, 0.2f)),
-            CreateShard("WoodShard_Round", PrimitiveType.Cylinder, new Vector3(0.95f, 0.72f, 0.28f)),
-            CreateShard("WoodShard_Chunk", PrimitiveType.Sphere, new Vector3(0.9f, 0.82f, 0.32f))
+            CreateShard("WoodShard_Long", PrimitiveType.Cube, new Vector3(0.87f, 0.37f, 0.16f)),
+            CreateShard("WoodShard_Wide", PrimitiveType.Cube, new Vector3(0.63f, 0.57f, 0.15f)),
+            CreateShard("WoodShard_Round", PrimitiveType.Cylinder, new Vector3(0.57f, 0.43f, 0.18f)),
+            CreateShard("WoodShard_Chunk", PrimitiveType.Sphere, new Vector3(0.54f, 0.49f, 0.2f))
         };
     }
 
