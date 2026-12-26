@@ -83,7 +83,7 @@ public class PlayerShooting : MonoBehaviour
         float recoilForce = Mathf.Lerp(minRecoilForce, maxRecoilForce, chargePower);
 
         Vector2 shotDirection = ((Vector2)firePoint.right).normalized;
-        Quaternion bulletRotation = Quaternion.FromToRotation(Vector3.right, shotDirection);
+        Quaternion bulletRotation = Quaternion.FromToRotation(Vector3.up, shotDirection);
         GameObject bullet = Instantiate(bulletPrefab, firePoint.position, bulletRotation);
         Rigidbody2D bulletRb = bullet.GetComponent<Rigidbody2D>();
         ProjectileDamage projectileDamage = bullet.GetComponent<ProjectileDamage>();
