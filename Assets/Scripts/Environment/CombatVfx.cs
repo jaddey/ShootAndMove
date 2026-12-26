@@ -11,8 +11,8 @@ public static class CombatVfx
 
     public static void Explosion(Vector3 position, float radius)
     {
-        Spawn(position, Vector2.up, new Color(1f, 0.28f, 0.06f), 72, 0.85f, Mathf.Max(1f, radius * 0.35f) * 2.2f, 2.5f, 11f);
-        Spawn(position, Vector2.up, new Color(1f, 0.82f, 0.28f), 42, 0.55f, Mathf.Max(0.6f, radius * 0.22f) * 2.2f, 1f, 4.5f);
+        Spawn(position, Vector2.up, new Color(1f, 0.28f, 0.06f), 72, 0.85f, Mathf.Max(1f, radius * 0.35f) * 2.2f, 4.375f, 19.25f);
+        Spawn(position, Vector2.up, new Color(1f, 0.82f, 0.28f), 42, 0.55f, Mathf.Max(0.6f, radius * 0.22f) * 2.2f, 1.75f, 7.875f);
     }
 
     public static void Impact(Vector3 position, Vector2 direction)
