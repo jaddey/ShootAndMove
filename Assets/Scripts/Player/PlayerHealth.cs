@@ -55,9 +55,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (GetComponent<PlayerHealthUI>() == null)
             gameObject.AddComponent<PlayerHealthUI>();
 
-        // The score HUD is created automatically with the player.
-        if (GetComponent<ScoreManager>() == null)
-            gameObject.AddComponent<ScoreManager>();
+        // Create the score manager as its own persistent object, not on the player.
+        ScoreManager.EnsureInstance();
     }
 
     private void Update()
