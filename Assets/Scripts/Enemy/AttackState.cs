@@ -6,7 +6,7 @@ public class AttackState : EnemyState
 
     private AttackPhase _currentPhase;
     private float _attackTimer;
-    private bool _hasDealtDamage;
+    private bool _hasDealtDamage;\n    private Vector3 _originalScale;
 
     public override void Enter(Enemy enemy)
     {
@@ -19,7 +19,7 @@ public class AttackState : EnemyState
         enemy.LastAttackTime = Time.time;
         _currentPhase = AttackPhase.Windup;
         _attackTimer = enemy.AttackWindupTime;
-        _hasDealtDamage = false;
+        _hasDealtDamage = false;\n        _originalScale = enemy.transform.localScale;
     }
 
     public override void Update(Enemy enemy)
@@ -78,7 +78,7 @@ public class AttackState : EnemyState
         }
     }
 
-    private void DealDamage(Enemy enemy)
+    public override void Exit(Enemy enemy)\n    {\n        enemy.transform.localScale = _originalScale;\n    }\n\n    private void DealDamage(Enemy enemy)
     {
         if (enemy.Player != null &&
             enemy.Player.TryGetComponent<IDamageable>(out IDamageable damageable))
