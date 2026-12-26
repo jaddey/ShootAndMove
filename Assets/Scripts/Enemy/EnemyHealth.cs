@@ -43,6 +43,9 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         if (!IsAlive || damage <= 0f) return;
 
         _currentHealth = Mathf.Max(0f, _currentHealth - damage);
+        Enemy enemy = GetComponent<Enemy>();
+        if (enemy != null)
+            enemy.AlertFromDamage();
         UpdateHealthBar();
 
         if (_currentHealth <= 0f)
