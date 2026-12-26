@@ -43,7 +43,7 @@ public class ScorePickup : MonoBehaviour
         }
 
         _collected = true;
-        manager.AddScore(_points);
+        manager.AddScore(_points, transform.position);
         if (_destroyAfterCollection) Destroy(gameObject);
     }
 }
