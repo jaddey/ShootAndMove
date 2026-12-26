@@ -19,8 +19,8 @@ public class HealthPickup : MonoBehaviour, IDamageable
         // A medkit is worth bonus points only when collected at completely full health.
         bool collectedAtFullHealth = player.CurrentHealth >= player.MaxHealth - 0.001f;
         player.Heal(healAmount);
-        if (collectedAtFullHealth && ScoreManager.Instance != null)
-            ScoreManager.Instance.AddScore(50, transform.position);
+        if (collectedAtFullHealth)
+            ScoreManager.EnsureInstance().AddScore(50, transform.position);
 
         broken = true;
         Destroy(gameObject);
