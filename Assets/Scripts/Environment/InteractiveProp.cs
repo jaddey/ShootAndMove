@@ -27,7 +27,7 @@ public class InteractiveProp : MonoBehaviour, IDamageable
     [Header("Feedback")]
     [SerializeField] private GameObject _destroyEffect;
     [SerializeField, Min(0f)] private float _destroyEffectLifetime = 3f;
-    [SerializeField] private GameObject _spawnOnDestroyPrefab;
+    [SerializeField] private GameObject[] _spawnOnDestroyVariants;
     [SerializeField, Min(0)] private int _spawnOnDestroyCount = 0;
     [SerializeField, Min(0f)] private float _spawnImpulse = 2f;
 
@@ -97,11 +97,13 @@ public class InteractiveProp : MonoBehaviour, IDamageable
 
     private void SpawnDestroyObjects()
     {
-        if (_spawnOnDestroyPrefab == null || _spawnOnDestroyCount <= 0) return;
+        if (_spawnOnDestroyVariants == null || _spawnOnDestroyVariants.Length == 0 || _spawnOnDestroyCount <= 0) return;
         for (int i = 0; i < _spawnOnDestroyCount; i++)
         {
             Vector2 direction = Random.insideUnitCircle.normalized;
-            GameObject piece = Instantiate(_spawnOnDestroyPrefab, transform.position, Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)));
+            GameObject prefab = _spawnOnDestroyVariants[Random.Range(0, _spawnOnDestroyVariants.Length)];
+            if (prefab == null) continue;
+            GameObject piece = Instantiate(prefab, transform.position, Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)));
             Rigidbody2D pieceBody = piece.GetComponent<Rigidbody2D>();
             if (pieceBody != null) pieceBody.AddForce(direction * _spawnImpulse, ForceMode2D.Impulse);
         }
