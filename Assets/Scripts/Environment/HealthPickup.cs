@@ -20,7 +20,7 @@ public class HealthPickup : MonoBehaviour, IDamageable
         bool collectedAtFullHealth = player.CurrentHealth >= player.MaxHealth - 0.001f;
         player.Heal(healAmount);
         if (collectedAtFullHealth && ScoreManager.Instance != null)
-            ScoreManager.Instance.AddScore(50);
+            ScoreManager.Instance.AddScore(50, transform.position);
 
         broken = true;
         Destroy(gameObject);
