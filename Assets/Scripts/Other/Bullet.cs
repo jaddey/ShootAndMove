@@ -1,42 +1,42 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Bullet lifetime and visual cleanup only. ProjectileDamage is the single source
+/// of hit damage, avoiding duplicate damage from two collision handlers.
+/// </summary>
 public class Bullet : MonoBehaviour
 {
-    [Header("Основное")]
-    public float damage = 10f;            // Урон
-    public float impactForce = 5f;       // Сила отдачи
-    public float destroyDelay = 0.1f;    // Задержка уничтожения
-    public float lifetime = 5f;          // Время жизни
+    [Header("Lifetime")]
+    public float destroyDelay = 0.1f;
+    public float lifetime = 5f;
 
-    [Header("Визуал")]
-    public GameObject mesh;              // 3D модель
+    [Header("Visual")]
+    public GameObject mesh;
 
     private bool _hasCollided;
 
-    void Start()
+    private void Start()
     {
-        Destroy(gameObject, lifetime);   // Автоуничтожение
+        Destroy(gameObject, lifetime);
     }
 
-    void OnCollisionEnter2D(Collision2D collision)
+    private void OnCollisionEnter2D(Collision2D collision)
     {
         if (_hasCollided) return;
-
         _hasCollided = true;
-
-        // Наносим урон, если объект повреждяемый
-        if (collision.gameObject.TryGetComponent<IDamageable>(out var target))
-        {
-            Vector2 hitDirection = (collision.transform.position - transform.position).normalized;
-            target.TakeDamage(damage, hitDirection, impactForce);
-        }
-
-        // Отключаем визуал и физику
         if (mesh != null) mesh.SetActive(false);
-        GetComponent<Rigidbody2D>().simulated = false;
+        Rigidbody2D body = GetComponent<Rigidbody2D>();
+        if (body != null) body.simulated = false;
+        Destroy(gameObject, destroyDelay);
+    }
 
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (_hasCollided) return;
+        _hasCollided = true;
+        if (mesh != null) mesh.SetActive(false);
+        Rigidbody2D body = GetComponent<Rigidbody2D>();
+        if (body != null) body.simulated = false;
         Destroy(gameObject, destroyDelay);
     }
 }
