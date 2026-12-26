@@ -32,6 +32,8 @@ public static class InteractivePropSceneSetup
         CreateProp(box, "Box", new Color(0.72f, 0.52f, 0.28f), 18f, 50f, false, 0f, shards, 5);
         CreateLiquidFlask(box, liquidPool);
         CreateMedkit(medkitFragments);
+        CreateScorePickup("DataChip", 100, false);
+        CreateScorePickup("ShinyCache", 250, true);
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
@@ -275,6 +277,67 @@ public static class InteractivePropSceneSetup
         if (mat != null) kit.GetComponent<Renderer>().sharedMaterial = mat;
         PrefabUtility.SaveAsPrefabAsset(kit, PrefabFolder + "/Medkit.prefab");
         Object.DestroyImmediate(kit);
+    }
+
+
+    private static void CreateScorePickup(string name, int points, bool isBox)
+    {
+        GameObject root = new GameObject(name);
+        CircleCollider2D trigger = root.AddComponent<CircleCollider2D>();
+        trigger.isTrigger = true;
+        trigger.radius = isBox ? 0.42f : 0.38f;
+        Rigidbody2D body = root.AddComponent<Rigidbody2D>();
+        body.bodyType = RigidbodyType2D.Kinematic;
+        body.gravityScale = 0f;
+        ScorePickup pickup = root.AddComponent<ScorePickup>();
+        SerializedObject so = new SerializedObject(pickup);
+        so.FindProperty("_points").intValue = points;
+        so.FindProperty("_rotationSpeed").floatValue = isBox ? 65f : 120f;
+        so.FindProperty("_bobAmplitude").floatValue = 0.08f;
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        if (isBox)
+        {
+            GameObject caseBody = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.DestroyImmediate(caseBody.GetComponent<Collider>());
+            caseBody.name = "Gold Data Cache";
+            caseBody.transform.SetParent(root.transform, false);
+            caseBody.transform.localScale = new Vector3(0.62f, 0.48f, 0.24f);
+            Material gold = CreateMaterial(root, "ShinyCache_Gold", new Color(1f, 0.62f, 0.08f));
+            if (gold != null) caseBody.GetComponent<Renderer>().sharedMaterial = gold;
+
+            GameObject highlight = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.DestroyImmediate(highlight.GetComponent<Collider>());
+            highlight.name = "Bright Lid";
+            highlight.transform.SetParent(root.transform, false);
+            highlight.transform.localPosition = new Vector3(0f, 0.13f, -0.13f);
+            highlight.transform.localScale = new Vector3(0.48f, 0.08f, 0.035f);
+            Material shine = CreateMaterial(root, "ShinyCache_Highlight", new Color(1f, 0.92f, 0.48f));
+            if (shine != null) highlight.GetComponent<Renderer>().sharedMaterial = shine;
+        }
+        else
+        {
+            GameObject chip = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Object.DestroyImmediate(chip.GetComponent<Collider>());
+            chip.name = "Glowing Data Chip";
+            chip.transform.SetParent(root.transform, false);
+            chip.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            chip.transform.localScale = new Vector3(0.62f, 0.12f, 0.62f);
+            Material cyan = CreateMaterial(root, "DataChip_Cyan", new Color(0.08f, 0.88f, 1f));
+            if (cyan != null) chip.GetComponent<Renderer>().sharedMaterial = cyan;
+
+            GameObject center = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Object.DestroyImmediate(center.GetComponent<Collider>());
+            center.name = "Chip Core";
+            center.transform.SetParent(root.transform, false);
+            center.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            center.transform.localScale = new Vector3(0.25f, 0.14f, 0.25f);
+            Material white = CreateMaterial(root, "DataChip_Core", new Color(0.78f, 1f, 1f));
+            if (white != null) center.GetComponent<Renderer>().sharedMaterial = white;
+        }
+
+        PrefabUtility.SaveAsPrefabAsset(root, PrefabFolder + "/" + name + ".prefab");
+        Object.DestroyImmediate(root);
     }
 
     private static void SetPropHealth(InteractiveProp prop, float health)
