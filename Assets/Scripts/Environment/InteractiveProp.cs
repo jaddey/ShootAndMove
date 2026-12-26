@@ -26,6 +26,9 @@ public class InteractiveProp : MonoBehaviour, IDamageable
     [Header("Feedback")]
     [SerializeField] private GameObject _destroyEffect;
     [SerializeField, Min(0f)] private float _destroyEffectLifetime = 3f;
+    [SerializeField] private GameObject _spawnOnDestroyPrefab;
+    [SerializeField, Min(0)] private int _spawnOnDestroyCount = 0;
+    [SerializeField, Min(0f)] private float _spawnImpulse = 2f;
 
     private Rigidbody2D _body;
     private float _health;
@@ -76,7 +79,11 @@ public class InteractiveProp : MonoBehaviour, IDamageable
         _destroyed = true;
 
         if (_explodeOnDeath)
+        {
+            CombatVfx.Explosion(transform.position, _explosionRadius);
             Explode();
+        }
+        SpawnDestroyObjects();
 
         if (_destroyEffect != null)
         {
@@ -85,6 +92,18 @@ public class InteractiveProp : MonoBehaviour, IDamageable
         }
 
         Destroy(gameObject);
+    }
+
+    private void SpawnDestroyObjects()
+    {
+        if (_spawnOnDestroyPrefab == null || _spawnOnDestroyCount <= 0) return;
+        for (int i = 0; i < _spawnOnDestroyCount; i++)
+        {
+            Vector2 direction = Random.insideUnitCircle.normalized;
+            GameObject piece = Instantiate(_spawnOnDestroyPrefab, transform.position, Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)));
+            Rigidbody2D pieceBody = piece.GetComponent<Rigidbody2D>();
+            if (pieceBody != null) pieceBody.AddForce(direction * _spawnImpulse, ForceMode2D.Impulse);
+        }
     }
 
     private void Explode()
