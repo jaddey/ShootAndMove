@@ -16,6 +16,11 @@ public class FloatingScoreUI : MonoBehaviour
     {
         _rect = GetComponent<RectTransform>();
         _group = GetComponent<CanvasGroup>();
+    }
+
+    private void Start()
+    {
+        // Start runs after ScoreManager has assigned the popup's screen position.
         _startPosition = _rect.anchoredPosition;
     }
 
