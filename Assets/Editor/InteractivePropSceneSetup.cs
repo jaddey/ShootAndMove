@@ -151,16 +151,25 @@ public static class InteractivePropSceneSetup
         MeshRenderer renderer = pool.AddComponent<MeshRenderer>();
         Mesh mesh = new Mesh();
         mesh.name = "IrregularLiquidPoolMesh";
-        Vector3[] vertices =
+        Vector2[] outline =
         {
-            new Vector3(-1.25f, -0.25f, 0f), new Vector3(-0.95f, -0.78f, 0f),
-            new Vector3(-0.25f, -0.92f, 0f), new Vector3(0.42f, -0.82f, 0f),
-            new Vector3(1.05f, -0.48f, 0f), new Vector3(1.2f, 0.12f, 0f),
-            new Vector3(0.78f, 0.72f, 0f), new Vector3(0.12f, 0.9f, 0f),
-            new Vector3(-0.62f, 0.78f, 0f), new Vector3(-1.18f, 0.38f, 0f)
+            new Vector2(-1.25f, -0.25f), new Vector2(-0.95f, -0.78f),
+            new Vector2(-0.25f, -0.92f), new Vector2(0.42f, -0.82f),
+            new Vector2(1.05f, -0.48f), new Vector2(1.2f, 0.12f),
+            new Vector2(0.78f, 0.72f), new Vector2(0.12f, 0.9f),
+            new Vector2(-0.62f, 0.78f), new Vector2(-1.18f, 0.38f)
         };
-        int[] triangles = new int[24];
-        for (int i = 0; i < 8; i++) { triangles[i * 3] = 0; triangles[i * 3 + 1] = i + 2; triangles[i * 3 + 2] = i + 1; }
+        Vector3[] vertices = new Vector3[outline.Length + 1];
+        vertices[0] = Vector3.zero;
+        for (int i = 0; i < outline.Length; i++) vertices[i + 1] = outline[i];
+        int[] triangles = new int[outline.Length * 3];
+        for (int i = 0; i < outline.Length; i++)
+        {
+            int next = (i + 1) % outline.Length;
+            triangles[i * 3] = 0;
+            triangles[i * 3 + 1] = next + 1;
+            triangles[i * 3 + 2] = i + 1;
+        }
         mesh.vertices = vertices;
         mesh.triangles = triangles;
         mesh.RecalculateNormals();
@@ -168,8 +177,6 @@ public static class InteractivePropSceneSetup
         filter.sharedMesh = mesh;
 
         PolygonCollider2D trigger = pool.AddComponent<PolygonCollider2D>();
-        Vector2[] outline = new Vector2[vertices.Length];
-        for (int i = 0; i < vertices.Length; i++) outline[i] = vertices[i];
         trigger.SetPath(0, outline);
         trigger.isTrigger = true;
         Rigidbody2D body = pool.AddComponent<Rigidbody2D>();
