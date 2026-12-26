@@ -2,12 +2,6 @@ using UnityEngine;
 
 public class PatrolState : EnemyState
 {
-    public override void Enter(Enemy enemy)
-    {
-        if (enemy.CurrentWaypoint == null)
-            Debug.LogError("PatrolState requires a valid current waypoint.", enemy);
-    }
-
     public override void Update(Enemy enemy)
     {
         if (enemy.CanSeePlayer())
@@ -22,14 +16,13 @@ public class PatrolState : EnemyState
 
         Vector2 currentPosition = enemy.transform.position;
         Vector2 targetPosition = target.transform.position;
-        Vector2 nextPosition = Vector2.MoveTowards(
+        Vector2 direction = targetPosition - currentPosition;
+
+        enemy.transform.position = Vector2.MoveTowards(
             currentPosition,
             targetPosition,
             enemy.PatrolSpeed * Time.deltaTime
         );
-
-        Vector2 direction = targetPosition - currentPosition;
-        enemy.transform.position = nextPosition;
 
         if (direction.sqrMagnitude > Mathf.Epsilon)
         {
@@ -41,7 +34,7 @@ public class PatrolState : EnemyState
             );
         }
 
-        if (Vector2.Distance(nextPosition, targetPosition) < 0.1f)
+        if (Vector2.Distance(enemy.transform.position, targetPosition) <= enemy.WaypointArrivalDistance)
             enemy.ChangeState(new IdleState());
     }
 }
