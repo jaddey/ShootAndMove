@@ -14,6 +14,11 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [SerializeField, Min(0f)] private float _invincibilityTime = 0.5f;
     [SerializeField] private bool _enableKnockback = true;
 
+    [Header("Health Regeneration")]
+    [SerializeField] private bool _enableHealthRegeneration = false;
+    [SerializeField, Min(0f)] private float _healthRegenerationDelay = 3f;
+    [SerializeField, Min(0f)] private float _healthRegenerationPerSecond = 5f;
+
     [Header("Effects")]
     [SerializeField] private ParticleSystem _hitEffect;
     [SerializeField] private AudioClip _hitSound;
@@ -42,6 +47,27 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         _currentHealth = _maxHealth;
         IsAlive = true;
         OnHealthChanged?.Invoke(HealthNormalized);
+
+        if (GetComponent<PlayerHealthUI>() == null)
+            gameObject.AddComponent<PlayerHealthUI>();
+    }
+
+    private void Update()
+    {
+        if (!_enableHealthRegeneration || !IsAlive || _currentHealth >= _maxHealth)
+            return;
+
+        if (Time.time < _lastDamageTime + _healthRegenerationDelay)
+            return;
+
+        float previousHealth = _currentHealth;
+        _currentHealth = Mathf.Min(
+            _maxHealth,
+            _currentHealth + _healthRegenerationPerSecond * Time.deltaTime
+        );
+
+        if (!Mathf.Approximately(previousHealth, _currentHealth))
+            OnHealthChanged?.Invoke(HealthNormalized);
     }
 
     public void TakeDamage(float damage, Vector2 hitDirection, float force)
@@ -70,7 +96,6 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (!_enableKnockback || _rb == null || force <= 0f)
             return;
 
-        _rb.velocity = Vector2.zero;
         _rb.AddForce(direction.normalized * force, ForceMode2D.Impulse);
     }
 
