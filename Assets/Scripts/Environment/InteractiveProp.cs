@@ -149,11 +149,25 @@ public class InteractiveProp : MonoBehaviour, IDamageable
             float falloff = _explosionRadius > 0f ? 1f - Mathf.Clamp01(distance / _explosionRadius) : 1f;
             Vector2 direction = distance > Mathf.Epsilon ? offset / distance : Vector2.up;
             IDamageable damageable = hit.GetComponentInParent<IDamageable>();
+            PlayerHealth player = damageable as PlayerHealth;
+
             if (damageable != null && damageable.IsAlive && damagedTargets.Add(damageable))
-                damageable.TakeDamage(_explosionDamage * falloff, direction, _explosionForce * falloff);
+            {
+                // Apply damage separately from the blast impulse to avoid double knockback.
+                damageable.TakeDamage(_explosionDamage * falloff, direction, 0f);
+
+                if (player != null)
+                    player.ApplyForcedKnockback(direction, _explosionForce * falloff);
+            }
+
             Rigidbody2D hitBody = hit.attachedRigidbody;
             if (hitBody != null && hitBody != _body && pushedBodies.Add(hitBody))
-                hitBody.AddForce(direction * _explosionForce * falloff, ForceMode2D.Impulse);
+            {
+                // PlayerHealth receives a fixed outward velocity above; other physics
+                // objects receive a distance-scaled impulse.
+                if (player == null)
+                    hitBody.AddForce(direction * _explosionForce * falloff, ForceMode2D.Impulse);
+            }
         }
     }
 
