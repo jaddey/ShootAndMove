@@ -97,14 +97,41 @@ public class InteractiveProp : MonoBehaviour, IDamageable
 
     private void SpawnDestroyObjects()
     {
-        if (_spawnOnDestroyVariants == null || _spawnOnDestroyVariants.Length == 0 || _spawnOnDestroyCount <= 0) return;
+        if (_spawnOnDestroyCount <= 0) return;
+        int validVariants = 0;
+        if (_spawnOnDestroyVariants != null)
+            for (int i = 0; i < _spawnOnDestroyVariants.Length; i++)
+                if (_spawnOnDestroyVariants[i] != null) validVariants++;
+
         for (int i = 0; i < _spawnOnDestroyCount; i++)
         {
             Vector2 direction = Random.insideUnitCircle.normalized;
-            GameObject prefab = _spawnOnDestroyVariants[Random.Range(0, _spawnOnDestroyVariants.Length)];
-            if (prefab == null) continue;
-            GameObject piece = Instantiate(prefab, transform.position, Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)));
-            Rigidbody2D pieceBody = piece.GetComponent<Rigidbody2D>();
+            GameObject piece = null;
+            if (validVariants > 0)
+            {
+                int pick = Random.Range(0, validVariants);
+                for (int j = 0; j < _spawnOnDestroyVariants.Length; j++)
+                {
+                    if (_spawnOnDestroyVariants[j] == null) continue;
+                    if (pick-- == 0) { piece = Instantiate(_spawnOnDestroyVariants[j], transform.position, Quaternion.Euler(0f, 0f, Random.Range(0f, 360f))); break; }
+                }
+            }
+            else
+            {
+                piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                piece.name = "Runtime Wood Debris";
+                piece.transform.position = transform.position;
+                piece.transform.rotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+                piece.transform.localScale = new Vector3(Random.Range(0.55f, 1.1f), Random.Range(0.25f, 0.65f), 0.18f);
+                Collider oldCollider = piece.GetComponent<Collider>();
+                if (oldCollider != null) Destroy(oldCollider);
+                piece.AddComponent<BoxCollider2D>();
+                piece.AddComponent<Rigidbody2D>().gravityScale = 0f;
+                Renderer renderer = piece.GetComponent<Renderer>();
+                if (renderer != null) renderer.material.color = new Color(0.48f, 0.29f, 0.12f);
+                Destroy(piece, 4f);
+            }
+            Rigidbody2D pieceBody = piece != null ? piece.GetComponent<Rigidbody2D>() : null;
             if (pieceBody != null) pieceBody.AddForce(direction * _spawnImpulse, ForceMode2D.Impulse);
         }
     }
