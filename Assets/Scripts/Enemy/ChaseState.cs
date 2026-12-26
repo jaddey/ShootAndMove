@@ -3,10 +3,13 @@ using UnityEngine;
 public class ChaseState : EnemyState
 {
     private float _playerLostTimer;
+    private Vector2 _lastKnownPlayerPosition;
 
     public override void Enter(Enemy enemy)
     {
         _playerLostTimer = enemy.SearchDuration;
+        if (enemy.Player != null)
+            _lastKnownPlayerPosition = enemy.Player.position;
     }
 
     public override void Update(Enemy enemy)
@@ -45,10 +48,11 @@ public class ChaseState : EnemyState
 
         if (enemy.CanSeePlayer())
         {
+            _lastKnownPlayerPosition = enemy.Player.position;
             _playerLostTimer = enemy.SearchDuration;
             enemy.transform.position = Vector2.MoveTowards(
                 enemy.transform.position,
-                enemy.Player.position,
+                _lastKnownPlayerPosition,
                 enemy.ChaseSpeed * Time.deltaTime
             );
             return;
@@ -56,11 +60,16 @@ public class ChaseState : EnemyState
 
         _playerLostTimer -= Time.deltaTime;
         if (_playerLostTimer <= 0f)
-            enemy.ChangeState(new ReturnToPatrolState());
-        else
         {
-            // Search the last known position briefly instead of instantly snapping back.
-            enemy.transform.position += enemy.transform.right * (enemy.ChaseSpeed * 0.35f * Time.deltaTime);
+            enemy.ChangeState(new ReturnToPatrolState());
+            return;
         }
+
+        // Move to the last observed position before giving up the search.
+        enemy.transform.position = Vector2.MoveTowards(
+            enemy.transform.position,
+            _lastKnownPlayerPosition,
+            enemy.ChaseSpeed * 0.6f * Time.deltaTime
+        );
     }
 }
