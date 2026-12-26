@@ -41,6 +41,7 @@ public class ProjectileDamage : MonoBehaviour
             target.TakeDamage(_damage, direction, _impactForce);
         }
 
+        CombatVfx.Impact(other.bounds.ClosestPoint(transform.position), ((Vector2)other.bounds.center - (Vector2)transform.position).normalized);
         _spent = true;
         Destroy(gameObject);
     }
