@@ -13,6 +13,8 @@ public class PlayerShooting : MonoBehaviour
     [SerializeField, Min(0f)] private float maxBulletSpeed = 25f;
     [SerializeField, Min(0f)] private float minRecoilForce = 2f;
     [SerializeField, Min(0f)] private float maxRecoilForce = 8f;
+    [SerializeField, Min(0f)] private float propDamage = 25f;
+    [SerializeField, Min(0f)] private float propImpactForce = 3f;
     [SerializeField, Min(0.01f)] private float maxChargeTime = 3f;
 
     [Header("Firing Settings")]
@@ -82,6 +84,10 @@ public class PlayerShooting : MonoBehaviour
 
         GameObject bullet = Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
         Rigidbody2D bulletRb = bullet.GetComponent<Rigidbody2D>();
+        ProjectileDamage projectileDamage = bullet.GetComponent<ProjectileDamage>();
+        if (projectileDamage == null)
+            projectileDamage = bullet.AddComponent<ProjectileDamage>();
+        projectileDamage.Initialize(propDamage, propImpactForce);
 
         if (bulletRb == null)
         {
