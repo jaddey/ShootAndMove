@@ -32,6 +32,14 @@ public class HealthPickup : MonoBehaviour, IDamageable
         if (breakVisualPrefab != null)
         {
             GameObject visual = Instantiate(breakVisualPrefab, transform.position, transform.rotation);
+            foreach (Transform fragment in visual.transform)
+            {
+                Rigidbody2D fragmentBody = fragment.GetComponent<Rigidbody2D>();
+                if (fragmentBody == null) fragmentBody = fragment.gameObject.AddComponent<Rigidbody2D>();
+                fragmentBody.gravityScale = 0f;
+                fragmentBody.AddForce(Random.insideUnitCircle.normalized * Random.Range(1.5f, 3.5f), ForceMode2D.Impulse);
+                fragmentBody.AddTorque(Random.Range(-120f, 120f), ForceMode2D.Impulse);
+            }
             Destroy(visual, visualLifetime);
         }
         Destroy(gameObject);
