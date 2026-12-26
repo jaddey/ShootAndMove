@@ -160,7 +160,7 @@ public static class InteractivePropSceneSetup
             new Vector3(-0.62f, 0.78f, 0f), new Vector3(-1.18f, 0.38f, 0f)
         };
         int[] triangles = new int[24];
-        for (int i = 0; i < 8; i++) { triangles[i * 3] = 0; triangles[i * 3 + 1] = i + 1; triangles[i * 3 + 2] = i + 2; }
+        for (int i = 0; i < 8; i++) { triangles[i * 3] = 0; triangles[i * 3 + 1] = i + 2; triangles[i * 3 + 2] = i + 1; }
         mesh.vertices = vertices;
         mesh.triangles = triangles;
         mesh.RecalculateNormals();
@@ -256,8 +256,12 @@ public static class InteractivePropSceneSetup
         if (material == null)
         {
             Renderer r = source.GetComponentInChildren<Renderer>(true);
-            if (r == null || r.sharedMaterial == null) return null;
-            material = new Material(r.sharedMaterial);
+            Shader shader = r != null && r.sharedMaterial != null ? r.sharedMaterial.shader : null;
+            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null) shader = Shader.Find("Unlit/Color");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+            if (shader == null) { Debug.LogError("No compatible unlit shader found for " + name); return null; }
+            material = new Material(shader);
             material.name = name;
             AssetDatabase.CreateAsset(material, path);
         }
