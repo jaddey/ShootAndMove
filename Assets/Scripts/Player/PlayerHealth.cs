@@ -104,6 +104,15 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         PlayHitEffects(hitDirection);
     }
 
+    /// <summary>Sets a precise velocity away from a hazard, independent of current movement.</summary>
+    public void ApplyForcedKnockback(Vector2 direction, float speed)
+    {
+        if (!IsAlive || _rb == null || speed <= 0f || direction.sqrMagnitude < 0.0001f)
+            return;
+
+        _rb.velocity = direction.normalized * speed;
+    }
+
     private void ApplyKnockback(Vector2 direction, float force)
     {
         if (!_enableKnockback || _rb == null || force <= 0f)
