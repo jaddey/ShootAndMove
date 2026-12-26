@@ -146,7 +146,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
                 playerCollider.enabled = false;
         }
 
-        OnDeath?.Invoke();
+        // Show the game-over screen before notifying optional listeners.
         GameOverMenu.Show();
+        OnDeath?.Invoke();
     }
 }
