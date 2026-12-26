@@ -19,7 +19,7 @@ public static class InteractivePropSceneSetup
         GameObject box = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "/Box.prefab");
         if (barrel == null || box == null) { Debug.LogError("Barell.prefab or Box.prefab is missing."); return; }
 
-        GameObject shard = CreateShardPrefab();
+        GameObject[] shards = CreateShardPrefabs();
         GameObject medkitFragments = CreateMedkitFragments();
         GameObject liquidPool = CreateLiquidPool();
 
@@ -28,7 +28,7 @@ public static class InteractivePropSceneSetup
         CreateProp(box, "ReinforcedCrate", new Color(0.42f, 0.48f, 0.53f), 55f, 162.5f, false, 0f, null, 0);
 
         // Upgrade the existing wooden Box prefab in place, preserving its original model.
-        CreateProp(box, "Box", new Color(0.72f, 0.52f, 0.28f), 18f, 50f, false, 0f, shard, 5);
+        CreateProp(box, "Box", new Color(0.72f, 0.52f, 0.28f), 18f, 50f, false, 0f, shards, 5);
         CreateLiquidFlask(box, liquidPool);
         CreateMedkit(medkitFragments);
 
@@ -56,7 +56,7 @@ public static class InteractivePropSceneSetup
     }
 
     private static void CreateProp(GameObject source, string name, Color tint, float mass, float health,
-        bool explosive, float radius, GameObject shards, int shardCount)
+        bool explosive, float radius, GameObject[] shards, int shardCount)
     {
         GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(source);
         instance.name = name;
@@ -79,7 +79,10 @@ public static class InteractivePropSceneSetup
         so.FindProperty("_explosionRadius").floatValue = radius;
         so.FindProperty("_explosionDamage").floatValue = 55f;
         so.FindProperty("_explosionForce").floatValue = 9f;
-        so.FindProperty("_spawnOnDestroyPrefab").objectReferenceValue = shards;
+        SerializedProperty variants = so.FindProperty("_spawnOnDestroyVariants");
+        variants.arraySize = shards == null ? 0 : shards.Length;
+        if (shards != null)
+            for (int i = 0; i < shards.Length; i++) variants.GetArrayElementAtIndex(i).objectReferenceValue = shards[i];
         so.FindProperty("_spawnOnDestroyCount").intValue = shardCount;
         so.FindProperty("_spawnImpulse").floatValue = 2.5f;
         so.ApplyModifiedPropertiesWithoutUndo();
@@ -92,22 +95,33 @@ public static class InteractivePropSceneSetup
         Object.DestroyImmediate(instance);
     }
 
-    private static GameObject CreateShardPrefab()
+    private static GameObject[] CreateShardPrefabs()
     {
-        GameObject shard = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        shard.name = "WoodShard";
-        Object.DestroyImmediate(shard.GetComponent<BoxCollider>());
-        shard.transform.localScale = new Vector3(0.35f, 0.18f, 0.15f);
-        shard.AddComponent<BoxCollider2D>();
+        return new[]
+        {
+            CreateShard("WoodShard_Long", PrimitiveType.Cube, new Vector3(1.45f, 0.62f, 0.22f)),
+            CreateShard("WoodShard_Wide", PrimitiveType.Cube, new Vector3(1.05f, 0.95f, 0.2f)),
+            CreateShard("WoodShard_Round", PrimitiveType.Cylinder, new Vector3(0.95f, 0.72f, 0.28f)),
+            CreateShard("WoodShard_Chunk", PrimitiveType.Sphere, new Vector3(0.9f, 0.82f, 0.32f))
+        };
+    }
+
+    private static GameObject CreateShard(string name, PrimitiveType shape, Vector3 scale)
+    {
+        GameObject shard = GameObject.CreatePrimitive(shape);
+        shard.name = name;
+        Object.DestroyImmediate(shard.GetComponent<Collider>());
+        shard.transform.localScale = scale;
+        Collider2D collider = shape == PrimitiveType.Sphere ? (Collider2D)shard.AddComponent<CircleCollider2D>() : shard.AddComponent<PolygonCollider2D>();
         Rigidbody2D body = shard.AddComponent<Rigidbody2D>();
-        ConfigureBody(body, 0.8f);
+        ConfigureBody(body, 1.4f);
         InteractiveProp prop = shard.AddComponent<InteractiveProp>();
         SetPropHealth(prop, 35f);
-        Material mat = CreateMaterial(shard, "WoodShard_Material", new Color(0.48f, 0.29f, 0.12f));
+        Material mat = CreateMaterial(shard, name + "_Material", new Color(0.48f, 0.29f, 0.12f));
         if (mat != null) shard.GetComponent<Renderer>().sharedMaterial = mat;
-        PrefabUtility.SaveAsPrefabAsset(shard, PrefabFolder + "/WoodShard.prefab");
+        PrefabUtility.SaveAsPrefabAsset(shard, PrefabFolder + "/" + name + ".prefab");
         Object.DestroyImmediate(shard);
-        return AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "/WoodShard.prefab");
+        return AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "/" + name + ".prefab");
     }
 
     private static GameObject CreateMedkitFragments()
@@ -132,18 +146,38 @@ public static class InteractivePropSceneSetup
 
     private static GameObject CreateLiquidPool()
     {
-        GameObject pool = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        pool.name = "LiquidPool";
-        Object.DestroyImmediate(pool.GetComponent<MeshCollider>());
-        pool.transform.localScale = new Vector3(2.4f, 1.8f, 1f);
-        BoxCollider2D trigger = pool.AddComponent<BoxCollider2D>();
+        GameObject pool = new GameObject("LiquidPool");
+        MeshFilter filter = pool.AddComponent<MeshFilter>();
+        MeshRenderer renderer = pool.AddComponent<MeshRenderer>();
+        Mesh mesh = new Mesh();
+        mesh.name = "IrregularLiquidPoolMesh";
+        Vector3[] vertices =
+        {
+            new Vector3(-1.25f, -0.25f, 0f), new Vector3(-0.95f, -0.78f, 0f),
+            new Vector3(-0.25f, -0.92f, 0f), new Vector3(0.42f, -0.82f, 0f),
+            new Vector3(1.05f, -0.48f, 0f), new Vector3(1.2f, 0.12f, 0f),
+            new Vector3(0.78f, 0.72f, 0f), new Vector3(0.12f, 0.9f, 0f),
+            new Vector3(-0.62f, 0.78f, 0f), new Vector3(-1.18f, 0.38f, 0f)
+        };
+        int[] triangles = new int[24];
+        for (int i = 0; i < 8; i++) { triangles[i * 3] = 0; triangles[i * 3 + 1] = i + 1; triangles[i * 3 + 2] = i + 2; }
+        mesh.vertices = vertices;
+        mesh.triangles = triangles;
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        filter.sharedMesh = mesh;
+
+        PolygonCollider2D trigger = pool.AddComponent<PolygonCollider2D>();
+        Vector2[] outline = new Vector2[vertices.Length];
+        for (int i = 0; i < vertices.Length; i++) outline[i] = vertices[i];
+        trigger.SetPath(0, outline);
         trigger.isTrigger = true;
         Rigidbody2D body = pool.AddComponent<Rigidbody2D>();
         body.bodyType = RigidbodyType2D.Kinematic;
         body.gravityScale = 0f;
         pool.AddComponent<LiquidPoolHazard>();
-        Material mat = CreateMaterial(pool, "LiquidPool_Material", new Color(0.1f, 0.85f, 0.18f));
-        if (mat != null) pool.GetComponent<Renderer>().sharedMaterial = mat;
+        Material mat = CreateMaterial(pool, "LiquidPool_Material", new Color(0.1f, 0.85f, 0.18f, 0.82f));
+        if (mat != null) renderer.sharedMaterial = mat;
         PrefabUtility.SaveAsPrefabAsset(pool, PrefabFolder + "/LiquidPool.prefab");
         Object.DestroyImmediate(pool);
         return AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "/LiquidPool.prefab");
@@ -161,7 +195,9 @@ public static class InteractivePropSceneSetup
         InteractiveProp prop = flask.AddComponent<InteractiveProp>();
         SetPropHealth(prop, 30f);
         SerializedObject so = new SerializedObject(prop);
-        so.FindProperty("_spawnOnDestroyPrefab").objectReferenceValue = poolPrefab;
+        SerializedProperty poolVariants = so.FindProperty("_spawnOnDestroyVariants");
+        poolVariants.arraySize = 1;
+        poolVariants.GetArrayElementAtIndex(0).objectReferenceValue = poolPrefab;
         so.FindProperty("_spawnOnDestroyCount").intValue = 1;
         so.FindProperty("_spawnImpulse").floatValue = 0f;
         so.ApplyModifiedPropertiesWithoutUndo();
