@@ -26,7 +26,10 @@ public static class CombatVfx
         GameObject effectObject = new GameObject("Combat VFX");
         effectObject.transform.position = position;
         ParticleSystem particles = effectObject.AddComponent<ParticleSystem>();
+        // Prevent the default Play On Awake from starting the system before configuration.
         var main = particles.main;
+        main.playOnAwake = false;
+        particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         main.duration = lifetime;
         main.loop = false;
         main.startLifetime = lifetime;
