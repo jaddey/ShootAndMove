@@ -1,55 +1,66 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody2D))]
 public class PlayerController : MonoBehaviour
 {
     [Header("Rotation Settings")]
-    [Range(0, 1)]
-    public float rotationDelay = 0.5f; // 0 = мгновенно, 1 = очень медленно
-    public float speed = -1;
+    [Range(0f, 1f)]
+    [SerializeField] private float rotationDelay = 0.5f;
 
-    private Vector2 _mousePosition;
+    [Header("Movement Settings")]
+    [SerializeField, Min(0f)] private float speed = 5f;
+
+    private Camera _mainCamera;
     private float _targetAngle;
     private float _currentAngle;
-    private float _rotationVelocity; // Для плавности
-    
+    private float _rotationVelocity;
 
-    void Update()
+    private void Awake()
     {
-        // Получаем позицию мыши в мировых координатах
-        _mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        _mainCamera = Camera.main;
 
-        // Вычисляем целевой угол (от персонажа к мыши)
-        Vector2 direction = _mousePosition - (Vector2)transform.position;
-        _targetAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-
-        // Плавное изменение угла с задержкой
-        _currentAngle = Mathf.SmoothDampAngle(
-            _currentAngle,
-            _targetAngle,
-            ref _rotationVelocity,
-            rotationDelay
-        );
-
-        // Применяем поворот
-        transform.rotation = Quaternion.Euler(0, 0, _currentAngle);
-        HandleWASDMovement();
+        if (_mainCamera == null)
+        {
+            Debug.LogError("PlayerController requires a camera tagged MainCamera.", this);
+            enabled = false;
+        }
     }
 
+    private void Update()
+    {
+        if (_mainCamera == null)
+            return;
 
-    void HandleWASDMovement()
+        Vector2 mousePosition = _mainCamera.ScreenToWorldPoint(Input.mousePosition);
+        Vector2 direction = mousePosition - (Vector2)transform.position;
+
+        if (direction.sqrMagnitude > Mathf.Epsilon)
+        {
+            _targetAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            _currentAngle = Mathf.SmoothDampAngle(
+                _currentAngle,
+                _targetAngle,
+                ref _rotationVelocity,
+                rotationDelay
+            );
+
+            transform.rotation = Quaternion.Euler(0f, 0f, _currentAngle);
+        }
+
+        HandleMovement();
+    }
+
+    private void HandleMovement()
     {
         Vector2 moveInput = new Vector2(
             Input.GetAxisRaw("Horizontal"),
             Input.GetAxisRaw("Vertical")
         ).normalized;
 
-        if (moveInput != Vector2.zero)
-        {
-            // Движение относительно текущего поворота
-            Vector3 moveDirection = transform.right * moveInput.x + transform.up * moveInput.y;
-            transform.Translate(moveDirection * speed * Time.deltaTime, Space.World);
-        }
+        if (moveInput == Vector2.zero)
+            return;
+
+        Vector3 moveDirection = transform.right * moveInput.x + transform.up * moveInput.y;
+        transform.position += moveDirection * speed * Time.deltaTime;
     }
 }

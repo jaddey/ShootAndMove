@@ -1,39 +1,37 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class DestructibleObject : MonoBehaviour, IDamageable
 {
     [Header("Health")]
-    public float maxHealth = 100f;
-    private float _currentHealth;
+    [SerializeField, Min(1f)] private float maxHealth = 100f;
 
-    private ObjectHitRotation _rotationController; // Ссылка на твой скрипт вращения
+    private float _currentHealth;
+    private ObjectHitRotation _rotationController;
     private Rigidbody2D _rb;
 
-    public bool IsAlive => _currentHealth > 0;
+    public bool IsAlive => _currentHealth > 0f;
 
-    void Start()
+    private void Awake()
     {
-        _currentHealth = maxHealth;
+        _currentHealth = Mathf.Max(1f, maxHealth);
         _rb = GetComponent<Rigidbody2D>();
         _rotationController = GetComponentInChildren<ObjectHitRotation>();
     }
 
     public void TakeDamage(float damage, Vector2 hitDirection, float force)
     {
-        if (!IsAlive) return;
+        if (!IsAlive || damage <= 0f)
+            return;
 
-        _currentHealth -= damage;
+        _currentHealth = Mathf.Max(0f, _currentHealth - damage);
 
-        // Применяем физику из ObjectController
         if (_rotationController != null)
-        {
             _rotationController.AddRotationImpulse(hitDirection, force);
-        }
-        _rb.AddForce(hitDirection * force, ForceMode2D.Impulse);
 
-        if (!IsAlive) Destroy(gameObject);
+        _rb.AddForce(hitDirection.normalized * force, ForceMode2D.Impulse);
+
+        if (!IsAlive)
+            Destroy(gameObject);
     }
 }

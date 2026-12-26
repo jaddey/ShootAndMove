@@ -1,50 +1,54 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class ObjectController : MonoBehaviour
 {
-    [Header("Удар")]
-    public float hitForceMultiplier = 30f; // Сила вращения от попадания
-    public float pushForce = 2f; // Сила толчка при ударе
+    [Header("Impact")]
+    [SerializeField, Min(0f)] private float hitForceMultiplier = 30f;
+    [SerializeField, Min(0f)] private float pushForce = 2f;
 
     [Header("Gizmos")]
-    public Color gizmoColor = Color.cyan;
-    public bool alwaysShowGizmo = true;
+    [SerializeField] private Color gizmoColor = Color.cyan;
+    [SerializeField] private bool alwaysShowGizmo = true;
 
     private ObjectHitRotation _boxModel;
     private Collider2D _collider;
+    private Rigidbody2D _rb;
 
-    void Start()
+    private void Awake()
     {
         _boxModel = GetComponentInChildren<ObjectHitRotation>();
         _collider = GetComponent<Collider2D>();
+        _rb = GetComponent<Rigidbody2D>();
     }
 
-    void OnCollisionEnter2D(Collision2D collision)
+    private void OnCollisionEnter2D(Collision2D collision)
     {
-        // Направление от точки удара к центру объекта
-        Vector2 hitDirection = (Vector2)transform.position - collision.contacts[0].point;
+        if (collision.contactCount == 0)
+            return;
+
+        Vector2 hitDirection = (Vector2)transform.position - collision.GetContact(0).point;
+        if (hitDirection.sqrMagnitude <= Mathf.Epsilon)
+            return;
+
         hitDirection.Normalize();
 
-        // Передаем импульс вращения
-        _boxModel.AddRotationImpulse(hitDirection, hitForceMultiplier);
+        if (_boxModel != null)
+            _boxModel.AddRotationImpulse(hitDirection, hitForceMultiplier);
 
-        // Толкаем объект
-        GetComponent<Rigidbody2D>().AddForce(hitDirection * pushForce, ForceMode2D.Impulse);
+        _rb.AddForce(hitDirection * pushForce, ForceMode2D.Impulse);
     }
 
-    void OnDrawGizmos()
+    private void OnDrawGizmos()
     {
-        if (!alwaysShowGizmo) return;
-        DrawColliderGizmo();
+        if (alwaysShowGizmo)
+            DrawColliderGizmo();
     }
 
-    void OnDrawGizmosSelected()
+    private void OnDrawGizmosSelected()
     {
-        if (alwaysShowGizmo) return;
-        DrawColliderGizmo();
+        if (!alwaysShowGizmo)
+            DrawColliderGizmo();
     }
 
     private void DrawColliderGizmo()
@@ -52,11 +56,11 @@ public class ObjectController : MonoBehaviour
         if (_collider == null)
             _collider = GetComponent<Collider2D>();
 
-        if (_collider == null) return;
+        if (_collider == null)
+            return;
 
         Gizmos.color = gizmoColor;
 
-        // Рисуем в зависимости от типа коллайдера
         switch (_collider)
         {
             case BoxCollider2D boxCollider:
@@ -74,37 +78,27 @@ public class ObjectController : MonoBehaviour
                 break;
 
             case CapsuleCollider2D capsuleCollider:
-                // Упрощенная визуализация капсулы
-                Vector2 size = capsuleCollider.size;
-                Vector3 center = transform.position + (Vector3)capsuleCollider.offset;
-
-                // Рисуем два полукруга и прямоугольник между ними
-                float radius = size.x / 2f;
-                float height = size.y - size.x;
-
-                // Верхний полукруг
-                Gizmos.DrawWireSphere(
-                    center + Vector3.up * height / 2f,
-                    radius
-                );
-
-                // Нижний полукруг
-                Gizmos.DrawWireSphere(
-                    center - Vector3.up * height / 2f,
-                    radius
-                );
-
-                // Боковые линии
-                Gizmos.DrawLine(
-                    center + new Vector3(-radius, height / 2f, 0),
-                    center + new Vector3(-radius, -height / 2f, 0)
-                );
-
-                Gizmos.DrawLine(
-                    center + new Vector3(radius, height / 2f, 0),
-                    center + new Vector3(radius, -height / 2f, 0)
-                );
+                DrawCapsuleGizmo(capsuleCollider);
                 break;
         }
+    }
+
+    private void DrawCapsuleGizmo(CapsuleCollider2D capsuleCollider)
+    {
+        Vector2 size = capsuleCollider.size;
+        Vector3 center = transform.position + (Vector3)capsuleCollider.offset;
+        float radius = size.x / 2f;
+        float halfStraightHeight = Mathf.Max(0f, size.y - size.x) / 2f;
+
+        Gizmos.DrawWireSphere(center + Vector3.up * halfStraightHeight, radius);
+        Gizmos.DrawWireSphere(center - Vector3.up * halfStraightHeight, radius);
+        Gizmos.DrawLine(
+            center + Vector3.left * radius + Vector3.up * halfStraightHeight,
+            center + Vector3.left * radius - Vector3.up * halfStraightHeight
+        );
+        Gizmos.DrawLine(
+            center + Vector3.right * radius + Vector3.up * halfStraightHeight,
+            center + Vector3.right * radius - Vector3.up * halfStraightHeight
+        );
     }
 }
