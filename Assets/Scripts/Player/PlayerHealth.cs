@@ -41,6 +41,10 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     private void Awake()
     {
+        OnHealthChanged ??= new UnityEvent<float>();
+        OnDamageTaken ??= new UnityEvent();
+        OnDeath ??= new UnityEvent();
+
         _maxHealth = Mathf.Max(1f, _maxHealth);
         _rb = GetComponent<Rigidbody2D>();
         _colliders = GetComponents<Collider2D>();
