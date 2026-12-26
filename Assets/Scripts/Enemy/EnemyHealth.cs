@@ -33,8 +33,10 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     {
         if (_barRoot == null) return;
         _barRoot.position = transform.position + _healthBarOffset;
-        if (_barRoot.parent != transform)
-            _barRoot.rotation = Quaternion.identity;
+        // Match the camera orientation, not the enemy rotation, so the bar stays
+        // parallel to the bottom edge of the screen even while the enemy turns.
+        Camera cam = Camera.main;
+        _barRoot.rotation = cam != null ? cam.transform.rotation : Quaternion.identity;
         UpdateHealthBar();
     }
 
