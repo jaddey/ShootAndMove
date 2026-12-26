@@ -154,6 +154,17 @@ public class Enemy : MonoBehaviour
                Vector2.Distance(transform.position, Player.position) <= _attackRange;
     }
 
+    public void AlertFromDamage()
+    {
+        if (Player == null || IsPlayerDead())
+            return;
+
+        if (CurrentState is ChaseState || CurrentState is AttackState)
+            return;
+
+        ChangeState(new ChaseState());
+    }
+
     public void AdvanceWaypoint()
     {
         if (_patrolWaypoints == null || _patrolWaypoints.Length == 0)
