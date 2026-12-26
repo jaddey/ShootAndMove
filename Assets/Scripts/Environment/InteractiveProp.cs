@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 /// <summary>
 /// Reusable physics prop for barrels, crates, metal debris and explosive containers.
@@ -109,22 +110,20 @@ public class InteractiveProp : MonoBehaviour, IDamageable
     private void Explode()
     {
         Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, _explosionRadius, _explosionLayers);
+        HashSet<IDamageable> damagedTargets = new HashSet<IDamageable>();
+        HashSet<Rigidbody2D> pushedBodies = new HashSet<Rigidbody2D>();
         foreach (Collider2D hit in hits)
         {
-            if (hit == null || hit.transform == transform || hit.transform.IsChildOf(transform))
-                continue;
-
+            if (hit == null || hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
             Vector2 offset = (Vector2)hit.bounds.center - (Vector2)transform.position;
             float distance = offset.magnitude;
             float falloff = _explosionRadius > 0f ? 1f - Mathf.Clamp01(distance / _explosionRadius) : 1f;
             Vector2 direction = distance > Mathf.Epsilon ? offset / distance : Vector2.up;
-
             IDamageable damageable = hit.GetComponentInParent<IDamageable>();
-            if (damageable != null && damageable.IsAlive)
+            if (damageable != null && damageable.IsAlive && damagedTargets.Add(damageable))
                 damageable.TakeDamage(_explosionDamage * falloff, direction, _explosionForce * falloff);
-
             Rigidbody2D hitBody = hit.attachedRigidbody;
-            if (hitBody != null && hitBody != _body)
+            if (hitBody != null && hitBody != _body && pushedBodies.Add(hitBody))
                 hitBody.AddForce(direction * _explosionForce * falloff, ForceMode2D.Impulse);
         }
     }
