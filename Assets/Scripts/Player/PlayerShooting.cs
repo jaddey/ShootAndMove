@@ -82,7 +82,9 @@ public class PlayerShooting : MonoBehaviour
         float bulletSpeed = Mathf.Lerp(minBulletSpeed, maxBulletSpeed, chargePower);
         float recoilForce = Mathf.Lerp(minRecoilForce, maxRecoilForce, chargePower);
 
-        GameObject bullet = Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
+        Vector2 shotDirection = ((Vector2)firePoint.right).normalized;
+        Quaternion bulletRotation = Quaternion.FromToRotation(Vector3.right, shotDirection);
+        GameObject bullet = Instantiate(bulletPrefab, firePoint.position, bulletRotation);
         Rigidbody2D bulletRb = bullet.GetComponent<Rigidbody2D>();
         ProjectileDamage projectileDamage = bullet.GetComponent<ProjectileDamage>();
         if (projectileDamage == null)
@@ -96,8 +98,9 @@ public class PlayerShooting : MonoBehaviour
             return;
         }
 
-        bulletRb.velocity = (Vector2)firePoint.right * bulletSpeed;
-        _rb.AddForce(-(Vector2)firePoint.right * recoilForce, ForceMode2D.Impulse);
+        bulletRb.velocity = shotDirection * bulletSpeed;
+        CombatVfx.MuzzleFlash(firePoint.position, shotDirection);
+        _rb.AddForce(-shotDirection * recoilForce, ForceMode2D.Impulse);
 
         _isRecoilActive = true;
         _recoilEndTime = Time.time + recoilDisplayTime;
