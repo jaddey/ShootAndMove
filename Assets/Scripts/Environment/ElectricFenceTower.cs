@@ -13,7 +13,7 @@ public class ElectricFenceTower : MonoBehaviour
 
     [Header("Damage")]
     [SerializeField, Range(0.01f, 1f)] private float _damagePercentOfMaxHealth = 0.4f;
-    [SerializeField, Min(0f)] private float _knockbackImpulse = 3.5f;
+    [SerializeField, Min(0f)] private float _knockbackSpeed = 12f;
     [SerializeField, Min(0.1f)] private float _damageCooldown = 1.1f;
 
     [Header("Visuals")]
@@ -187,11 +187,23 @@ public class ElectricFenceTower : MonoBehaviour
     public void ShockPlayer(PlayerHealth player)
     {
         if (player == null || !player.IsAlive) return;
-        Vector2 direction = ((Vector2)player.transform.position - (Vector2)_segmentRoot.position).normalized;
+        Vector2 start = transform.position;
+        Vector2 end = _nextTower != null ? (Vector2)_nextTower.transform.position : start + Vector2.right;
+        Vector2 closestPoint = start + Vector2.Dot((Vector2)player.transform.position - start, (end - start).normalized) * (end - start).normalized;
+        closestPoint = Vector2.ClampMagnitude(closestPoint - start, Vector2.Distance(start, end)) + start;
+        Vector2 direction = ((Vector2)player.transform.position - closestPoint).normalized;
         if (direction.sqrMagnitude < 0.001f)
-            direction = ((Vector2)player.transform.position - (Vector2)transform.position).normalized;
-        if (direction.sqrMagnitude < 0.001f) direction = Vector2.up;
-        player.TakeDamage(player.MaxHealth * _damagePercentOfMaxHealth, direction, _knockbackImpulse);
+        {
+            Vector2 segmentDirection = (end - start).normalized;
+            direction = new Vector2(-segmentDirection.y, segmentDirection.x);
+            if (Vector2.Dot(direction, (Vector2)player.transform.position - (start + end) * 0.5f) < 0f)
+                direction = -direction;
+        }
+
+        // Damage may be rejected by the player's brief invulnerability window.
+        // The fence's physical shove is independent and always sets the same launch speed.
+        player.TakeDamage(player.MaxHealth * _damagePercentOfMaxHealth, direction, 0f);
+        player.ApplyForcedKnockback(direction, _knockbackSpeed);
     }
 
     private void OnDrawGizmosSelected()
