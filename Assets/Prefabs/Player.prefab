@@ -462,11 +462,12 @@ GameObject:
   - component: {fileID: 3895621152797256018}
   - component: {fileID: 8816901460947017590}
   - component: {fileID: 1859663626542153893}
+  - component: {fileID: 8653114297012021502}
   - component: {fileID: 59966861058212297}
   - component: {fileID: 3772864100861578863}
   m_Layer: 7
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -549,6 +550,22 @@ CircleCollider2D:
   m_Offset: {x: -0.3, y: 0}
   serializedVersion: 2
   m_Radius: 1
+--- !u!114 &8653114297012021502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9105554118474067370}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99dc6911dbcaf0749805517783067827, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _maxHealth: 100
+  _invincibilityTime: 0.5
+  _hitEffect: {fileID: 0}
+  _hitSound: {fileID: 0}
 --- !u!114 &59966861058212297
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -581,7 +598,7 @@ MonoBehaviour:
   minRecoilForce: 100
   maxRecoilForce: 500
   maxChargeTime: 1.5
-  fireRate: 0.5
+  fireRate: 0.45
   chargeBarFill: {fileID: 0}
   recoilBarFill: {fileID: 0}
-  recoilDisplayTime: 0.5
+  recoilDisplayTime: 0.55
