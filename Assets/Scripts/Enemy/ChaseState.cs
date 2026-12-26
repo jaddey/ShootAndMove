@@ -31,10 +31,10 @@ public class ChaseState : EnemyState
         if (directionToPlayer.sqrMagnitude > Mathf.Epsilon)
         {
             float targetAngle = Mathf.Atan2(directionToPlayer.y, directionToPlayer.x) * Mathf.Rad2Deg;
-            enemy.transform.rotation = Quaternion.Lerp(
+            enemy.transform.rotation = Quaternion.RotateTowards(
                 enemy.transform.rotation,
                 Quaternion.Euler(0f, 0f, targetAngle),
-                Time.deltaTime * enemy.RotationSpeed
+                enemy.RotationSpeed * 90f * Time.deltaTime
             );
         }
 
