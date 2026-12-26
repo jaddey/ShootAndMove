@@ -22,6 +22,7 @@ public static class InteractivePropSceneSetup
         GameObject[] shards = CreateShardPrefabs();
         GameObject medkitFragments = CreateMedkitFragments();
         GameObject liquidPool = CreateLiquidPool();
+        CreateElectricFenceTowerPrefab();
 
         CreateProp(barrel, "BlueBarrel", new Color(0.08f, 0.28f, 0.82f), 12f, 60f, false, 0f, null, 0);
         CreateProp(barrel, "ExplosiveBarrel", new Color(0.82f, 0.12f, 0.08f), 12f, 45f, true, 3.2f, null, 0);
@@ -93,6 +94,37 @@ public static class InteractivePropSceneSetup
 
         PrefabUtility.SaveAsPrefabAsset(instance, PrefabFolder + "/" + name + ".prefab");
         Object.DestroyImmediate(instance);
+    }
+
+
+    private static void CreateElectricFenceTowerPrefab()
+    {
+        GameObject root = new GameObject("ElectricFenceTower");
+        GameObject basePart = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        basePart.name = "Insulated Tower";
+        Object.DestroyImmediate(basePart.GetComponent<Collider>());
+        basePart.transform.SetParent(root.transform, false);
+        basePart.transform.localPosition = Vector3.zero;
+        basePart.transform.localScale = new Vector3(0.42f, 0.82f, 0.28f);
+        Material metal = CreateMaterial(root, "ElectricFence_Metal", new Color(0.12f, 0.17f, 0.23f));
+        if (metal != null) basePart.GetComponent<Renderer>().sharedMaterial = metal;
+
+        GameObject emitter = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        emitter.name = "Energy Emitter";
+        Object.DestroyImmediate(emitter.GetComponent<Collider>());
+        emitter.transform.SetParent(root.transform, false);
+        emitter.transform.localPosition = new Vector3(0f, 0.48f, -0.08f);
+        emitter.transform.localScale = new Vector3(0.34f, 0.34f, 0.22f);
+        Material energy = CreateMaterial(root, "ElectricFence_Emitter", new Color(0.18f, 0.78f, 1f));
+        if (energy != null) emitter.GetComponent<Renderer>().sharedMaterial = energy;
+
+        BoxCollider2D collider = root.AddComponent<BoxCollider2D>();
+        collider.size = new Vector2(0.48f, 0.9f);
+        collider.isTrigger = false;
+        root.AddComponent<ElectricFenceTower>();
+
+        PrefabUtility.SaveAsPrefabAsset(root, PrefabFolder + "/ElectricFenceTower.prefab");
+        Object.DestroyImmediate(root);
     }
 
     private static GameObject[] CreateShardPrefabs()
