@@ -100,6 +100,7 @@ public class PlayerShooting : MonoBehaviour
 
         bulletRb.velocity = shotDirection * bulletSpeed;
         CombatVfx.MuzzleFlash(firePoint.position, shotDirection, chargePower);
+        GameAudio.PlayShot(firePoint.position, chargePower);
         _rb.AddForce(-shotDirection * recoilForce, ForceMode2D.Impulse);
 
         _isRecoilActive = true;
