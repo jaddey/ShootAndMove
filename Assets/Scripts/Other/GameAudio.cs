@@ -62,8 +62,16 @@ public class GameAudio : MonoBehaviour
 
     private void Update()
     {
+        // The player can initialize this system before the camera exists.
+        // Keep checking until an enabled listener is present.
+        EnsureAudioListener();
+
         if (_musicSource != null)
+        {
             _musicSource.volume = _musicVolume;
+            if (_playMusic && !_musicSource.isPlaying && _musicSource.clip != null)
+                _musicSource.Play();
+        }
     }
 
     private static void EnsureAudioListener()
@@ -72,6 +80,8 @@ public class GameAudio : MonoBehaviour
         if (listener != null)
         {
             listener.enabled = true;
+            AudioListener.pause = false;
+            AudioListener.volume = 1f;
             return;
         }
 
@@ -80,7 +90,12 @@ public class GameAudio : MonoBehaviour
             targetCamera = FindObjectOfType<Camera>();
 
         if (targetCamera != null)
+        {
             targetCamera.gameObject.AddComponent<AudioListener>();
+            AudioListener.pause = false;
+            AudioListener.volume = 1f;
+            Debug.Log("GameAudio: AudioListener added to " + targetCamera.name);
+        }
         else
             Debug.LogWarning("GameAudio: no Camera found; audio will remain silent until a camera with an AudioListener exists.");
     }
@@ -123,6 +138,7 @@ public class GameAudio : MonoBehaviour
         source.mute = false;
         source.ignoreListenerPause = true;
         source.PlayOneShot(clip);
+        Debug.Log("GameAudio: playing " + clip.name + " at volume " + source.volume.ToString("0.00"));
         Destroy(source, clip.length / Mathf.Max(0.1f, Mathf.Abs(pitch)) + 0.1f);
     }
 
