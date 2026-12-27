@@ -93,6 +93,20 @@ public class InteractiveProp : MonoBehaviour, IDamageable
         player.TakeDamage(_collisionDamage, direction, collision.relativeVelocity.magnitude);
     }
 
+    private GameAudio.ImpactKind GetImpactKind()
+    {
+        string objectName = gameObject.name.ToLowerInvariant();
+
+        if (objectName.Contains("barrel") || objectName.Contains("metal") ||
+            objectName.Contains("reinforced"))
+            return GameAudio.ImpactKind.Metal;
+
+        if (objectName.Contains("flask") || objectName.Contains("glass"))
+            return GameAudio.ImpactKind.Glass;
+
+        return GameAudio.ImpactKind.Wood;
+    }
+
     private void DestroyProp()
     {
         if (_destroyed)
