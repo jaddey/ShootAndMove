@@ -35,20 +35,23 @@ public class ScorePickup : MonoBehaviour
     private void TryCollect(Collider2D other)
     {
         if (_collected || other == null) return;
+
         PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
         if (player == null || !player.IsAlive) return;
 
         _collected = true;
-        if (_pickupCollider != null) _pickupCollider.enabled = false;
+        if (_pickupCollider != null)
+            _pickupCollider.enabled = false;
 
         ScoreManager manager = ScoreManager.EnsureInstance();
         if (manager != null)
             manager.AddScore(_points, transform.position);
-        GameAudio.PlayPickup(transform.position);
         else
             Debug.LogError("Could not create ScoreManager; collectible will still be removed.", this);
 
-        // Collection must not depend on the HUD being available.
+        GameAudio.PlayPickup(transform.position);
+
+        // Collection must not depend on the HUD or audio being available.
         Destroy(gameObject);
     }
 }
