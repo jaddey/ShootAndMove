@@ -57,6 +57,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
         // Create the score manager as its own persistent object, not on the player.
         ScoreManager.EnsureInstance();
+        GameAudio.EnsureInstance();
     }
 
     private void Update()
