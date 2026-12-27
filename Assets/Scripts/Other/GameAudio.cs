@@ -45,10 +45,13 @@ public class GameAudio : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        EnsureAudioListener();
         _musicSource = gameObject.AddComponent<AudioSource>();
         _musicSource.loop = true;
         _musicSource.playOnAwake = false;
         _musicSource.spatialBlend = 0f;
+        _musicSource.mute = false;
+        _musicSource.ignoreListenerPause = true;
         _musicSource.volume = _musicVolume;
         if (_playMusic)
         {
@@ -61,6 +64,25 @@ public class GameAudio : MonoBehaviour
     {
         if (_musicSource != null)
             _musicSource.volume = _musicVolume;
+    }
+
+    private static void EnsureAudioListener()
+    {
+        AudioListener listener = FindObjectOfType<AudioListener>();
+        if (listener != null)
+        {
+            listener.enabled = true;
+            return;
+        }
+
+        Camera targetCamera = Camera.main;
+        if (targetCamera == null)
+            targetCamera = FindObjectOfType<Camera>();
+
+        if (targetCamera != null)
+            targetCamera.gameObject.AddComponent<AudioListener>();
+        else
+            Debug.LogWarning("GameAudio: no Camera found; audio will remain silent until a camera with an AudioListener exists.");
     }
 
     public static void PlayShot(Vector3 position, float charge = 0f)
@@ -93,11 +115,14 @@ public class GameAudio : MonoBehaviour
         GameAudio audio = EnsureInstance();
         if (audio == null) return;
         AudioSource source = audio.gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
         source.clip = clip;
         source.pitch = pitch;
         source.volume = audio._effectsVolume * volume;
         source.spatialBlend = 0f;
-        source.Play();
+        source.mute = false;
+        source.ignoreListenerPause = true;
+        source.PlayOneShot(clip);
         Destroy(source, clip.length / Mathf.Max(0.1f, Mathf.Abs(pitch)) + 0.1f);
     }
 
