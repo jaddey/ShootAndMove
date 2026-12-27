@@ -18,7 +18,8 @@ public class GameAudio : MonoBehaviour
 
     private AudioSource _musicSource;
     private static AudioClip _shotClip;
-    private static AudioClip _metalClip;
+    private static AudioClip[] _metalClips;
+    private static AudioClip[] _woodClips;
     private static AudioClip _woodClip;
     private static AudioClip _glassClip;
     private static AudioClip _enemyClip;
@@ -111,8 +112,8 @@ public class GameAudio : MonoBehaviour
         float pitch = Random.Range(0.92f, 1.08f);
         switch (kind)
         {
-            case ImpactKind.Metal: clip = GetMetal(); break;
-            case ImpactKind.Wood: clip = GetWood(); break;
+            case ImpactKind.Metal: clip = GetMetal(); pitch *= Random.Range(0.82f, 1.18f); break;
+            case ImpactKind.Wood: clip = GetWood(); pitch *= Random.Range(0.88f, 1.12f); break;
             case ImpactKind.Glass: clip = GetGlass(); pitch *= 1.12f; break;
             case ImpactKind.Enemy: clip = GetEnemy(); break;
             case ImpactKind.Medkit: clip = GetMedkit(); break;
@@ -143,13 +144,54 @@ public class GameAudio : MonoBehaviour
     }
 
     private static AudioClip GetShot() => _shotClip ?? (_shotClip = ToneClip("Shot", 0.19f, 180f, 55f, 0.22f, 0.9f));
-    private static AudioClip GetMetal() => _metalClip ?? (_metalClip = ToneClip("Metal Impact", 0.22f, 920f, 280f, 0.42f, 0.55f));
-    private static AudioClip GetWood() => _woodClip ?? (_woodClip = NoiseToneClip("Wood Impact", 0.16f, 180f, 0.3f));
+    private static AudioClip GetMetal()
+    {
+        if (_metalClips == null)
+        {
+            _metalClips = new AudioClip[4];
+            _metalClips[0] = MetalImpactClip("Metal Barrel Ring", 1180f, 0.34f, 0.56f);
+            _metalClips[1] = MetalImpactClip("Metal Barrel Clang", 760f, 0.27f, 0.62f);
+            _metalClips[2] = MetalImpactClip("Metal Barrel Thud", 430f, 0.21f, 0.72f);
+            _metalClips[3] = MetalImpactClip("Metal Barrel Rattle", 1480f, 0.38f, 0.48f);
+        }
+        return _metalClips[Random.Range(0, _metalClips.Length)];
+    }
+
+    private static AudioClip GetWood()
+    {
+        if (_woodClips == null)
+        {
+            _woodClips = new AudioClip[3];
+            _woodClips[0] = NoiseToneClip("Wood Impact A", 0.15f, 165f, 0.34f);
+            _woodClips[1] = NoiseToneClip("Wood Impact B", 0.19f, 125f, 0.42f);
+            _woodClips[2] = NoiseToneClip("Wood Impact C", 0.13f, 220f, 0.28f);
+        }
+        return _woodClips[Random.Range(0, _woodClips.Length)];
+    }
     private static AudioClip GetGlass() => _glassClip ?? (_glassClip = ToneClip("Glass Impact", 0.28f, 1450f, 650f, 0.25f, 0.45f));
     private static AudioClip GetEnemy() => _enemyClip ?? (_enemyClip = NoiseToneClip("Enemy Hit", 0.18f, 95f, 0.5f));
     private static AudioClip GetMedkit() => _medkitClip ?? (_medkitClip = ToneClip("Medkit Break", 0.2f, 520f, 220f, 0.18f, 0.45f));
     private static AudioClip GetExplosion() => _explosionClip ?? (_explosionClip = NoiseToneClip("Explosion", 0.65f, 75f, 0.95f));
     private static AudioClip GetPickup() => _pickupClip ?? (_pickupClip = PickupChime());
+
+    private static AudioClip MetalImpactClip(string name, float frequency, float duration, float gain)
+    {
+        const int rate = 44100;
+        int count = Mathf.CeilToInt(duration * rate);
+        float[] data = new float[count];
+        float phaseJitter = Random.Range(0.97f, 1.03f);
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)rate;
+            float envelope = Mathf.Exp(-t * 9.5f) * (1f - Mathf.Clamp01(t / duration));
+            float ring = Mathf.Sin(2f * Mathf.PI * frequency * phaseJitter * t);
+            float overtone = Mathf.Sin(2f * Mathf.PI * frequency * 2.73f * t) * 0.34f;
+            float body = Mathf.Sin(2f * Mathf.PI * frequency * 0.48f * t) * 0.55f;
+            float attackNoise = Random.Range(-1f, 1f) * Mathf.Exp(-t * 95f) * 0.12f;
+            data[i] = (ring * 0.65f + overtone + body + attackNoise) * envelope * gain * 0.42f;
+        }
+        return CreateClip(name, data, rate);
+    }
 
     private static AudioClip ToneClip(string name, float duration, float startFrequency, float endFrequency, float harmonic, float gain)
     {
@@ -209,31 +251,62 @@ public class GameAudio : MonoBehaviour
     {
         if (_musicClip != null) return _musicClip;
         const int rate = 44100;
-        const float beat = 0.36f;
-        const int steps = 32;
+        const float beat = 0.31f;
+        const int steps = 64;
         float duration = beat * steps;
         int count = Mathf.CeilToInt(duration * rate);
         float[] data = new float[count];
-        // Original minor-key synth motif; bass pulse plus a simple repeating lead.
-        float[] melody = { 440f, 523.25f, 587.33f, 659.25f, 587.33f, 523.25f, 392f, 440f,
-                           440f, 523.25f, 659.25f, 783.99f, 659.25f, 587.33f, 523.25f, 392f };
-        float[] bass = { 110f, 110f, 130.81f, 130.81f, 146.83f, 146.83f, 98f, 98f };
+
+        // Four changing minor-key sections, with an evolving lead, arpeggio, bass and
+        // restrained kick/snare/hat pattern. Entirely original synthesized loop.
+        float[] roots = { 110f, 98f, 130.81f, 87.31f };
+        float[][] chords =
+        {
+            new float[] { 440f, 523.25f, 659.25f, 783.99f },
+            new float[] { 392f, 493.88f, 587.33f, 739.99f },
+            new float[] { 523.25f, 659.25f, 783.99f, 987.77f },
+            new float[] { 349.23f, 440f, 523.25f, 659.25f }
+        };
+        int[] melodyPatternA = { 0, 2, 1, 3, 2, 1, 0, 2, 3, 2, 1, 2, 0, 1, 3, 2 };
+        int[] melodyPatternB = { 2, 3, 1, 0, 1, 3, 2, 1, 0, 2, 3, 1, 2, 0, 1, 3 };
+
         for (int i = 0; i < count; i++)
         {
             float t = i / (float)rate;
             int step = Mathf.FloorToInt(t / beat);
+            int section = (step / 16) % 4;
+            int localStep = step % 16;
             float local = t - step * beat;
-            float leadFrequency = melody[step % melody.Length];
-            float bassFrequency = bass[(step / 4) % bass.Length];
-            float leadEnvelope = Mathf.Exp(-local * 3.8f);
-            float bassEnvelope = Mathf.Exp(-local * 2.0f);
+            int noteIndex = (section % 2 == 0 ? melodyPatternA[localStep] : melodyPatternB[localStep]);
+            float leadFrequency = chords[section][noteIndex];
+            float arpFrequency = chords[section][(localStep * 3 + section) % 4] * 2f;
+            float bassFrequency = roots[section];
+
+            float leadEnvelope = Mathf.Exp(-local * 3.2f);
+            float arpEnvelope = Mathf.Exp(-local * 7.5f);
+            float bassEnvelope = Mathf.Exp(-local * 2.4f);
             float lead = Mathf.Sin(2f * Mathf.PI * leadFrequency * t) * leadEnvelope;
-            float softHarmonic = Mathf.Sin(2f * Mathf.PI * leadFrequency * 2f * t) * leadEnvelope * 0.18f;
-            float low = Mathf.Sin(2f * Mathf.PI * bassFrequency * t) * bassEnvelope * 0.38f;
-            data[i] = (lead * 0.19f + softHarmonic * 0.19f + low * 0.14f);
+            float arp = Mathf.Sin(2f * Mathf.PI * arpFrequency * t) * arpEnvelope;
+            float bass = Mathf.Sin(2f * Mathf.PI * bassFrequency * t) * bassEnvelope;
+
+            // Soft kick on the first beat of each bar and a snare-like hit on beats 2/4.
+            int beatInBar = localStep % 4;
+            float kick = 0f;
+            if (beatInBar == 0)
+                kick = Mathf.Sin(2f * Mathf.PI * (72f - 28f * Mathf.Clamp01(local / 0.14f)) * local)
+                    * Mathf.Exp(-local * 24f) * 0.45f;
+            float snare = 0f;
+            if (beatInBar == 2)
+                snare = Mathf.Sin(2f * Mathf.PI * 185f * local) * Mathf.Exp(-local * 28f) * 0.12f;
+
+            // A quiet offbeat pulse adds motion without overpowering combat effects.
+            float pulse = (localStep % 2 == 1 ? 1f : 0.45f) * Mathf.Exp(-local * 16f);
+            data[i] = lead * 0.17f + arp * 0.055f + bass * 0.2f
+                + kick + snare + Mathf.Sin(2f * Mathf.PI * 3200f * t) * pulse * 0.012f;
         }
-        _musicClip = CreateClip("Original Ambient Game Loop", data, rate);
-        _musicClip.name = "Original Ambient Game Loop";
+
+        _musicClip = CreateClip("Original Dynamic Ambient Loop", data, rate);
+        _musicClip.name = "Original Dynamic Ambient Loop";
         return _musicClip;
     }
 
