@@ -24,7 +24,7 @@ public static class InteractivePropSceneSetup
         GameObject liquidPool = CreateLiquidPool();
         CreateElectricFenceTowerPrefab();
 
-        CreateProp(barrel, "BlueBarrel", new Color(0.08f, 0.28f, 0.82f), 12f, 25f, false, 0f, null, 0);
+        CreateProp(barrel, "BlueBarrel", new Color(0.08f, 0.28f, 0.82f), 12f, 25f, false, 0f, null, 0, true);
         CreateProp(barrel, "ExplosiveBarrel", new Color(0.82f, 0.12f, 0.08f), 12f, 25f, true, 3.2f, null, 0);
         CreateProp(box, "ReinforcedCrate", new Color(0.42f, 0.48f, 0.53f), 55f, 162.5f, false, 0f, null, 0);
 
@@ -59,7 +59,7 @@ public static class InteractivePropSceneSetup
     }
 
     private static void CreateProp(GameObject source, string name, Color tint, float mass, float health,
-        bool explosive, float radius, GameObject[] shards, int shardCount)
+        bool explosive, float radius, GameObject[] shards, int shardCount, bool indestructible = false)
     {
         GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(source);
         instance.name = name;
@@ -74,7 +74,8 @@ public static class InteractivePropSceneSetup
         if (prop == null) prop = instance.AddComponent<InteractiveProp>();
         SerializedObject so = new SerializedObject(prop);
         so.FindProperty("_maxHealth").floatValue = health;
-        so.FindProperty("_destroyOnZeroHealth").boolValue = true;
+        so.FindProperty("_destroyOnZeroHealth").boolValue = !indestructible;
+        so.FindProperty("_indestructible").boolValue = indestructible;
         so.FindProperty("_damageImpulseMultiplier").floatValue = 1f;
         so.FindProperty("_collisionDamage").floatValue = 8f;
         so.FindProperty("_minimumImpactSpeed").floatValue = 4f;
