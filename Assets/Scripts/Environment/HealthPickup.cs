@@ -21,6 +21,7 @@ public class HealthPickup : MonoBehaviour, IDamageable
         player.Heal(healAmount);
         if (collectedAtFullHealth)
             ScoreManager.EnsureInstance().AddScore(50, transform.position);
+        GameAudio.PlayPickup(transform.position);
 
         broken = true;
         Destroy(gameObject);
@@ -34,6 +35,7 @@ public class HealthPickup : MonoBehaviour, IDamageable
         if (body != null && force > 0f) body.AddForce(hitDirection.normalized * force, ForceMode2D.Impulse);
         if (health > 0f) return;
         broken = true;
+        GameAudio.PlayImpact(GameAudio.ImpactKind.Medkit, transform.position);
         if (breakVisualPrefab != null)
         {
             GameObject visual = Instantiate(breakVisualPrefab, transform.position, transform.rotation);
