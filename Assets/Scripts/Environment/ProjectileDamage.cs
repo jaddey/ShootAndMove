@@ -41,8 +41,25 @@ public class ProjectileDamage : MonoBehaviour
             target.TakeDamage(_damage, direction, _impactForce);
         }
 
-        CombatVfx.Impact(other.bounds.ClosestPoint(transform.position), ((Vector2)other.bounds.center - (Vector2)transform.position).normalized);
-        CombatVfx.Impact(other.bounds.ClosestPoint(transform.position), ((Vector2)other.bounds.center - (Vector2)transform.position).normalized);
+        Vector3 impactPosition = other.bounds.ClosestPoint(transform.position);
+        Vector2 impactDirection = ((Vector2)other.bounds.center - (Vector2)transform.position).normalized;
+        CombatVfx.Impact(impactPosition, impactDirection);
+        GameAudio.ImpactKind impactKind = GameAudio.ImpactKind.Generic;
+        if (other.GetComponentInParent<HealthPickup>() != null)
+            impactKind = GameAudio.ImpactKind.Medkit;
+        else if (other.GetComponentInParent<EnemyHealth>() != null)
+            impactKind = GameAudio.ImpactKind.Enemy;
+        else if (other.GetComponentInParent<InteractiveProp>() != null)
+        {
+            string targetName = other.transform.root.name.ToLowerInvariant();
+            if (targetName.Contains("barrel") || targetName.Contains("metal") || targetName.Contains("reinforced"))
+                impactKind = GameAudio.ImpactKind.Metal;
+            else if (targetName.Contains("flask") || targetName.Contains("glass"))
+                impactKind = GameAudio.ImpactKind.Glass;
+            else
+                impactKind = GameAudio.ImpactKind.Wood;
+        }
+        GameAudio.PlayImpact(impactKind, impactPosition);
         _spent = true;
         Destroy(gameObject);
     }
