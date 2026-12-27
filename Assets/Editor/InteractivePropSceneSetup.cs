@@ -24,7 +24,7 @@ public static class InteractivePropSceneSetup
         GameObject liquidPool = CreateLiquidPool();
         CreateElectricFenceTowerPrefab();
 
-        CreateProp(barrel, "BlueBarrel", new Color(0.08f, 0.28f, 0.82f), 12f, 25f, true, 3.2f, null, 0);
+        CreateProp(barrel, "BlueBarrel", new Color(0.08f, 0.28f, 0.82f), 12f, 25f, false, 0f, null, 0);
         CreateProp(barrel, "ExplosiveBarrel", new Color(0.82f, 0.12f, 0.08f), 12f, 25f, true, 3.2f, null, 0);
         CreateProp(box, "ReinforcedCrate", new Color(0.42f, 0.48f, 0.53f), 55f, 162.5f, false, 0f, null, 0);
 
