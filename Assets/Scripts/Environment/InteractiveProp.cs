@@ -35,6 +35,9 @@ public class InteractiveProp : MonoBehaviour, IDamageable
     private Rigidbody2D _body;
     private float _health;
     private bool _destroyed;
+    private float _nextPropImpactSoundTime;
+    [SerializeField, Min(0f)] private float _impactSoundThreshold = 0.8f;
+    [SerializeField, Min(0f)] private float _impactSoundCooldown = 0.12f;
 
     public bool IsAlive => !_destroyed;
     public float HealthNormalized => _maxHealth > 0f ? _health / _maxHealth : 0f;
@@ -62,7 +65,24 @@ public class InteractiveProp : MonoBehaviour, IDamageable
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (_destroyed || collision.relativeVelocity.magnitude < _minimumImpactSpeed)
+        if (_destroyed)
+            return;
+
+        // Only one of the two props plays the sound, avoiding doubled collision audio.
+        InteractiveProp otherProp = collision.collider.GetComponentInParent<InteractiveProp>();
+        if (otherProp != null && otherProp != this
+            && GetInstanceID() < otherProp.GetInstanceID()
+            && collision.relativeVelocity.magnitude >= _impactSoundThreshold
+            && Time.time >= _nextPropImpactSoundTime)
+        {
+            Vector3 hitPoint = collision.contactCount > 0
+                ? (Vector3)collision.GetContact(0).point
+                : transform.position;
+            GameAudio.PlayImpact(GetImpactKind(), hitPoint);
+            _nextPropImpactSoundTime = Time.time + _impactSoundCooldown;
+        }
+
+        if (collision.relativeVelocity.magnitude < _minimumImpactSpeed)
             return;
 
         PlayerHealth player = collision.collider.GetComponentInParent<PlayerHealth>();
