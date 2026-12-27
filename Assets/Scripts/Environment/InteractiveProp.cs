@@ -81,6 +81,7 @@ public class InteractiveProp : MonoBehaviour, IDamageable
 
         if (_explodeOnDeath)
         {
+            GameAudio.PlayExplosion(transform.position);
             CombatVfx.Explosion(transform.position, _explosionRadius);
             Explode();
         }
