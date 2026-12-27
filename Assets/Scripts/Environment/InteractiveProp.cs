@@ -11,6 +11,7 @@ public class InteractiveProp : MonoBehaviour, IDamageable
     [Header("Durability")]
     [SerializeField, Min(1f)] private float _maxHealth = 50f;
     [SerializeField] private bool _destroyOnZeroHealth = true;
+    [SerializeField] private bool _indestructible = false;
 
     [Header("Impact Physics")]
     [SerializeField, Min(0f)] private float _damageImpulseMultiplier = 1f;
@@ -47,7 +48,7 @@ public class InteractiveProp : MonoBehaviour, IDamageable
 
     public void TakeDamage(float damage, Vector2 hitDirection, float force)
     {
-        if (_destroyed || damage <= 0f)
+        if (_destroyed || _indestructible || damage <= 0f)
             return;
 
         _health = Mathf.Max(0f, _health - damage);
