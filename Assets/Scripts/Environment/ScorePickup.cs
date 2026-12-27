@@ -44,6 +44,7 @@ public class ScorePickup : MonoBehaviour
         ScoreManager manager = ScoreManager.EnsureInstance();
         if (manager != null)
             manager.AddScore(_points, transform.position);
+        GameAudio.PlayPickup(transform.position);
         else
             Debug.LogError("Could not create ScoreManager; collectible will still be removed.", this);
 
