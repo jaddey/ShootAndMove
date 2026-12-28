@@ -7,9 +7,6 @@ public class PlayerController : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float rotationDelay = 0.5f;
 
-    [Header("Movement Settings")]
-    [SerializeField, Min(0f)] private float speed = 5f;
-
     private Camera _mainCamera;
     private float _targetAngle;
     private float _currentAngle;
@@ -18,6 +15,7 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         _mainCamera = Camera.main;
+        _currentAngle = transform.eulerAngles.z;
 
         if (_mainCamera == null)
         {
@@ -34,33 +32,16 @@ public class PlayerController : MonoBehaviour
         Vector2 mousePosition = _mainCamera.ScreenToWorldPoint(Input.mousePosition);
         Vector2 direction = mousePosition - (Vector2)transform.position;
 
-        if (direction.sqrMagnitude > Mathf.Epsilon)
-        {
-            _targetAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-            _currentAngle = Mathf.SmoothDampAngle(
-                _currentAngle,
-                _targetAngle,
-                ref _rotationVelocity,
-                rotationDelay
-            );
-
-            transform.rotation = Quaternion.Euler(0f, 0f, _currentAngle);
-        }
-
-        HandleMovement();
-    }
-
-    private void HandleMovement()
-    {
-        Vector2 moveInput = new Vector2(
-            Input.GetAxisRaw("Horizontal"),
-            Input.GetAxisRaw("Vertical")
-        ).normalized;
-
-        if (moveInput == Vector2.zero)
+        if (direction.sqrMagnitude <= Mathf.Epsilon)
             return;
 
-        Vector3 moveDirection = transform.right * moveInput.x + transform.up * moveInput.y;
-        transform.position += moveDirection * speed * Time.deltaTime;
+        _targetAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        _currentAngle = Mathf.SmoothDampAngle(
+            _currentAngle,
+            _targetAngle,
+            ref _rotationVelocity,
+            rotationDelay
+        );
+        transform.rotation = Quaternion.Euler(0f, 0f, _currentAngle);
     }
 }

@@ -13,6 +13,8 @@ public class PlayerShooting : MonoBehaviour
     [SerializeField, Min(0f)] private float maxBulletSpeed = 25f;
     [SerializeField, Min(0f)] private float minRecoilForce = 2f;
     [SerializeField, Min(0f)] private float maxRecoilForce = 8f;
+    [SerializeField, Min(0f)] private float propDamage = 25f;
+    [SerializeField, Min(0f)] private float propImpactForce = 3f;
     [SerializeField, Min(0.01f)] private float maxChargeTime = 3f;
 
     [Header("Firing Settings")]
@@ -80,8 +82,14 @@ public class PlayerShooting : MonoBehaviour
         float bulletSpeed = Mathf.Lerp(minBulletSpeed, maxBulletSpeed, chargePower);
         float recoilForce = Mathf.Lerp(minRecoilForce, maxRecoilForce, chargePower);
 
-        GameObject bullet = Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
+        Vector2 shotDirection = ((Vector2)firePoint.right).normalized;
+        Quaternion bulletRotation = Quaternion.FromToRotation(Vector3.up, shotDirection);
+        GameObject bullet = Instantiate(bulletPrefab, firePoint.position, bulletRotation);
         Rigidbody2D bulletRb = bullet.GetComponent<Rigidbody2D>();
+        ProjectileDamage projectileDamage = bullet.GetComponent<ProjectileDamage>();
+        if (projectileDamage == null)
+            projectileDamage = bullet.AddComponent<ProjectileDamage>();
+        projectileDamage.Initialize(propDamage, propImpactForce);
 
         if (bulletRb == null)
         {
@@ -90,8 +98,10 @@ public class PlayerShooting : MonoBehaviour
             return;
         }
 
-        bulletRb.velocity = (Vector2)firePoint.right * bulletSpeed;
-        _rb.AddForce(-(Vector2)firePoint.right * recoilForce, ForceMode2D.Impulse);
+        bulletRb.velocity = shotDirection * bulletSpeed;
+        CombatVfx.MuzzleFlash(firePoint.position, shotDirection, chargePower);
+        GameAudio.PlayShot(firePoint.position, chargePower);
+        _rb.AddForce(-shotDirection * recoilForce, ForceMode2D.Impulse);
 
         _isRecoilActive = true;
         _recoilEndTime = Time.time + recoilDisplayTime;
